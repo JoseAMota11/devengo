@@ -34,3 +34,12 @@
 - Revisar diff, regresiones, errores de consola, estados vacíos/error, diseño móvil y escritorio. Cumplir docs/TEST_PLAN.md y gate activo. No afirmar cumplimiento WCAG o precisión oficial por una sola prueba.
 - Actualizar PROGRESS y CHANGELOG con hechos, comandos y resultados; documentar decisiones/limitaciones en specs pertinentes. No modificar el checklist de aprobación para marcarte aprobado.
 - Entregar: IDs trabajados; resumen y archivos; evidencia de fuentes y pruebas; screenshots o rutas si están disponibles; riesgos; estado `READY_FOR_REVIEW` o `BLOCKED`; commit sugerido sin atribución; próximos pasos no ejecutados. Detenerse. Solo el propietario marca APPROVED.
+
+## 7. Estrategia de agentes y consumo de cuota
+
+- Leer `AGENT_STRATEGY.md` antes de iniciar cualquier etapa.
+- Respetar la asignación de responsabilidades, modelos y niveles de razonamiento establecidos.
+- No utilizar modelos de máxima capacidad ni incrementar el esfuerzo de razonamiento sin una necesidad justificada.
+- Evitar subagentes innecesarios, duplicación de trabajo y consumo excesivo de cuota.
+- Seguir el protocolo de transferencia y revisión independiente definido en dicho documento.
+- El propietario conserva la autoridad sobre cualquier reasignación, escalamiento o aprobación.
