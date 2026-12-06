@@ -28,9 +28,10 @@ export function DateInput({
 }: DateInputProps) {
   const helperId = helperText ? `${id}-helper` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy =
-    [errorId, helperId].filter(Boolean).join(" ") || undefined;
   const formattedEsDo = formatCivilDateEsDo(value);
+  const formattedDateId = formattedEsDo ? `${id}-fecha-civil` : undefined;
+  const describedBy =
+    [errorId, formattedDateId, helperId].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className={cn("w-full", className)}>
@@ -39,9 +40,9 @@ export function DateInput({
           {label}
         </label>
         {formattedEsDo ? (
-          <span className="font-mono text-xs text-muted tabular-nums">
+          <time id={formattedDateId} dateTime={value} className="font-mono text-xs text-muted tabular-nums">
             {formattedEsDo}
-          </span>
+          </time>
         ) : null}
       </div>
 

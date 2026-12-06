@@ -15,7 +15,7 @@ export interface AdvancedFieldsProps {
 export function AdvancedFields({
   id = "opciones-avanzadas",
   title = "Opciones avanzadas de nómina",
-  subtitle = "Ingresos adicionales y descuentos (habilitado en Etapa 02)",
+  subtitle,
   children,
   defaultOpen = false,
 }: AdvancedFieldsProps) {
@@ -33,7 +33,7 @@ export function AdvancedFields({
       >
         <div className="min-w-0">
           <p className="text-sm font-medium text-ink">{title}</p>
-          <p className="text-xs text-muted">{subtitle}</p>
+          {subtitle ? <p className="text-xs text-muted">{subtitle}</p> : null}
         </div>
         <ChevronDown
           aria-hidden="true"

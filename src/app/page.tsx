@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, FileCheck2, Lock, Scale } from "lucide-react";
-import { SalaryPreviewCalculator } from "@/components/calculators/SalaryPreviewCalculator";
+import { SalaryCalculator } from "@/components/calculators/SalaryCalculator";
 import { ToolCard } from "@/components/calculators/ToolCard";
 import { Badge } from "@/components/ui/Badge";
 import { TOOL_CATALOG } from "@/lib/navigation";
@@ -12,7 +12,7 @@ const METHODOLOGY_PILLARS = [
     icon: Scale,
     title: "Normativa oficial versionada",
     description:
-      "Cada tasa, tope y tramo fiscal citará su fuente oficial (DGII, TSS, CNSS y Ministerio de Trabajo) con fecha de vigencia explícita.",
+      "Consulta la fuente oficial y la vigencia de las reglas aplicadas a AFP, SFS e ISR.",
   },
   {
     icon: Lock,
@@ -43,8 +43,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* Main salary calculator design preview */}
-      <SalaryPreviewCalculator />
+      <SalaryCalculator />
 
       {/* Related tools */}
       <section
@@ -58,12 +57,8 @@ export default function HomePage() {
               id="herramientas-heading"
               className="text-xl font-semibold tracking-[-0.02em] text-ink sm:text-2xl"
             >
-              Herramientas planificadas
+              Calculadoras de salario
             </h2>
-            <p className="text-sm text-muted">
-              Se habilitarán de forma incremental conforme se valide cada módulo
-              normativo.
-            </p>
           </div>
 
           <Link
@@ -99,6 +94,9 @@ export default function HomePage() {
             Devengo está diseñado para ofrecer claridad verificable sin
             recolectar información personal ni mostrar cifras sin respaldo.
           </p>
+          <Link href="/metodologia" className="inline-flex min-h-11 items-center text-sm font-medium text-brand-soft-ink underline underline-offset-4">
+            Consultar la metodología de nómina
+          </Link>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">

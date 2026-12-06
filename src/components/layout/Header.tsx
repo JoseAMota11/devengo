@@ -30,10 +30,10 @@ export function Header() {
               <Link
                 key={item.id}
                 href={item.href}
-                aria-current={pathname === item.href ? "page" : undefined}
+                aria-current={pathname === item.href ? "page" : pathname.startsWith(`${item.href}/`) ? "location" : undefined}
                 className={cn(
                   "inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors duration-150",
-                  pathname === item.href
+                  (pathname === item.href || pathname.startsWith(`${item.href}/`))
                     ? "bg-brand-soft text-brand-soft-ink"
                     : "text-ink hover:bg-surface-subtle"
                 )}

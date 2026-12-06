@@ -6,7 +6,7 @@ import AxeBuilder from "@axe-core/playwright";
 const SCREENSHOT_DIR = path.join(
   process.cwd(),
   "test-results",
-  "g01-screenshots"
+  "n03-screenshots"
 );
 
 test.beforeAll(() => {
@@ -40,7 +40,7 @@ test.describe("Etapa 01 — Foundation & Design", () => {
       page.getByRole("heading", { level: 1, name: "Entiende lo que ganas." })
     ).toBeVisible();
     await expect(
-      page.getByText("Vista previa de diseño; cálculo no disponible").first()
+      page.getByText("Ingresa un monto mensual")
     ).toBeVisible();
 
     const robotsMeta = await page
@@ -63,11 +63,11 @@ test.describe("Etapa 01 — Foundation & Design", () => {
       })
     ).toBeVisible();
 
-    // Navigate back to / via preview card
+    // Open the salary calculator from the catalog
     await page
       .getByRole("link", { name: /Salario bruto a neto/i })
       .click();
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveURL(/\/calculadoras\/salario$/);
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
@@ -94,74 +94,44 @@ test.describe("Etapa 01 — Foundation & Design", () => {
     await expect(html).toHaveAttribute("data-theme", expectedAfterToggle);
   });
 
-  test("interactive preview states, validation, and keyboard navigation work", async ({
-    page,
-  }) => {
+  test("interactive payroll, validation, reset and keyboard focus work", async ({ page }) => {
     await page.goto("/");
+    const dateInput = page.getByLabel("Fecha de nómina");
+    await dateInput.fill("2026-02-01");
 
-    const salaryInput = page.getByLabel("Salario bruto mensual");
+    const salaryInput = page.getByLabel("Sueldo base mensual");
     await salaryInput.fill("65 00");
     const fieldError = page.locator("#salario-bruto-error");
     await expect(fieldError).toContainText("espacios");
-
     await salaryInput.fill("65,00");
     await expect(fieldError).toContainText("ambiguo");
 
-    await salaryInput.fill("95000.5");
+    await salaryInput.fill("50000");
     await salaryInput.blur();
     await expect(fieldError).toHaveCount(0);
-    await expect(salaryInput).toHaveValue("95,000.50");
-    await expect(
-      page.getByText("RD$ 95,000.50", { exact: true })
-    ).toBeVisible();
-    await expect(page.getByText("RD$ —", { exact: true })).toBeVisible();
+    await expect(salaryInput).toHaveValue("50,000.00");
+    await expect(page.getByRole("row", { name: "Salario neto RD$ 45,191.00" })).toBeVisible();
 
-    // Native radio keyboard navigation
-    const monthlyRadio = page.getByRole("radio", { name: /Mensual/i });
-    const biweeklyRadio = page.getByRole("radio", { name: /Quincenal/i });
+    const monthlyRadio = page.getByRole("radio", { name: "Mensual", exact: true });
     await monthlyRadio.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(biweeklyRadio).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Quincenal" })).toBeChecked();
+    await expect(page.getByText("RD$ 22,595.50", { exact: true })).toBeVisible();
+    expect((await dateInput.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
 
-    // Date input minimum 44px height
-    const dateInputBox = await page
-      .getByLabel("Fecha de vigencia")
-      .boundingBox();
-    expect(dateInputBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    const sourceNote = page.getByRole("button", { name: "Base legal y vigencia" });
+    await sourceNote.focus();
+    await expect(sourceNote).toHaveCSS("outline-color", "rgb(110, 214, 170)");
+    await expect(sourceNote).toHaveCSS("outline-style", "solid");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("region", { name: "Fuentes de ISR" })).toBeVisible();
 
-    // Dark hero focus ring contrast token in light theme
-    await page.evaluate(() => {
-      document.documentElement.setAttribute("data-theme", "light");
-    });
-    const sourceNoteBtn = page.getByRole("button", {
-      name: /Base legal y vigencia/i,
-    });
-    await sourceNoteBtn.focus();
-    const heroOutlineColor = await sourceNoteBtn.evaluate((el) =>
-      getComputedStyle(el).getPropertyValue("--color-hero-focus-ring").trim()
-    );
-    expect(heroOutlineColor).toBe("#6ed6aa");
-
-    await page
-      .getByRole("button", {
-        name: /Ver estructura visual \(sin cálculo\)/i,
-      })
-      .click();
-    const breakdownTable = page.getByRole("table", {
-      name: /Estructura visual del desglose/i,
-    });
-    await expect(breakdownTable).toBeVisible();
-    await expect(breakdownTable).not.toContainText("%");
-
-    await page
-      .getByRole("button", { name: /Opciones avanzadas de nómina/i })
-      .click();
-    await expect(
-      page.getByText(/ingresos adicionales \(comisiones, incentivos/i)
-    ).toBeVisible();
-
-    await page.getByRole("button", { name: /Restablecer/i }).click();
+    const reset = page.getByRole("button", { name: "Restablecer" });
+    await reset.click();
     await expect(salaryInput).toHaveValue("");
+    await expect(reset).toBeFocused();
+    await expect(page.getByRole("status")).toHaveText("Formulario restablecido.");
+    await expect(page.getByRole("table")).toHaveCount(0);
   });
 
   test("honors prefers-reduced-motion in browser", async ({ page }) => {
@@ -213,74 +183,59 @@ test.describe("Etapa 01 — Foundation & Design", () => {
     }
   });
 
-  test("passes axe-core WCAG 2.2 AA checks and captures G01 visual evidence (375/1440, light/dark)", async ({
-    page,
-  }) => {
+  test("audits populated payroll and captures desktop and mobile in both themes", async ({ page }) => {
     const routes = [
-      { path: "/", slug: "home" },
-      { path: "/calculadoras", slug: "calculadoras" },
+      { path: "/", slug: "bruto-a-neto", input: "Sueldo base mensual", amount: "50000" },
+      { path: "/calculadoras/neto-a-bruto", slug: "neto-a-bruto", input: "Objetivo neto mensual", amount: "49426.08" },
     ] as const;
-
     const viewports = [
-      { width: 1440, height: 900, label: "1440x900" },
-      { width: 375, height: 812, label: "375x812" },
+      { width: 1440, height: 900 },
+      { width: 375, height: 812 },
     ] as const;
-
-    const themes = ["light", "dark"] as const;
 
     for (const route of routes) {
-      for (const theme of themes) {
+      for (const theme of ["light", "dark"] as const) {
         for (const vp of viewports) {
-          await page.setViewportSize({ width: vp.width, height: vp.height });
-          await page.addInitScript((t) => {
-            window.localStorage.setItem("devengo:theme", t);
-          }, theme);
-
+          await page.emulateMedia({ colorScheme: theme });
+          await page.setViewportSize(vp);
           await page.goto(route.path);
-          await expect(page.locator("html")).toHaveAttribute(
-            "data-theme",
-            theme
-          );
+          await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+          await page.getByLabel("Fecha de nómina").fill("2026-02-01");
+          await page.getByLabel(route.input).fill(route.amount);
+          await expect(page.getByRole("table")).toBeVisible();
           await assertNoHorizontalOverflow(page);
 
-          // On home desktop/mobile, also activate illustrative preview for visual review?
-          // Keep default state clean on /calculadoras and default + illustrative on /
-          if (vp.width === 1440) {
-            const axeResults = await new AxeBuilder({ page })
-              .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-              .analyze();
+          await page.screenshot({
+            path: path.join(SCREENSHOT_DIR, `${route.slug}-${theme}-${vp.width}x${vp.height}.png`),
+            fullPage: true,
+          });
 
-            const criticalOrSerious = axeResults.violations.filter(
-              (v) => v.impact === "critical" || v.impact === "serious"
-            );
-            expect(criticalOrSerious).toEqual([]);
-          }
+          await page.getByRole("button", { name: /Opciones avanzadas/ }).click();
+          await page.getByRole("checkbox", { name: /Conozco el salario mínimo/ }).check();
+          await page.getByLabel("Salario mínimo aplicable").fill("23000");
+          await page.getByRole("button", { name: "Base legal y vigencia" }).click();
+          await expect(page.getByText(/Administradora de Fondos de Pensiones/)).toBeVisible();
+          await expect(page.getByText(/Seguro Familiar de Salud\. Aporte/)).toBeVisible();
+          await expect(page.getByText(/Impuesto sobre la Renta\. Retención/)).toBeVisible();
+          await assertNoHorizontalOverflow(page);
+          const axe = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+            .analyze();
+          expect(axe.violations.filter(({ impact }) => impact === "critical" || impact === "serious")).toEqual([]);
 
           await page.screenshot({
-            path: path.join(
-              SCREENSHOT_DIR,
-              `${route.slug}-${theme}-${vp.label}.png`
-            ),
+            path: path.join(SCREENSHOT_DIR, `${route.slug}-${theme}-${vp.width}x${vp.height}-detalles.png`),
             fullPage: true,
           });
         }
       }
     }
 
-    // Extra illustrative-state capture on desktop (1440x900, light)
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.addInitScript(() => {
-      window.localStorage.setItem("devengo:theme", "light");
-    });
-    await page.goto("/");
-    await page
-      .getByRole("button", {
-        name: /Ver estructura visual \(sin cálculo\)/i,
-      })
-      .click();
-    await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, "home-light-1440x900-illustrative.png"),
-      fullPage: true,
-    });
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto("/calculadoras/salario");
+    await page.getByLabel("Fecha de nómina").fill("2026-02-01");
+    await page.getByLabel("Sueldo base mensual").fill("100000000");
+    await expect(page.getByRole("row", { name: "Salario neto RD$ 74,996,124.72" })).toBeVisible();
+    await assertNoHorizontalOverflow(page);
   });
 });

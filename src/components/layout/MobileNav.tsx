@@ -77,10 +77,10 @@ export function MobileNav() {
                     key={item.id}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    aria-current={pathname === item.href ? "page" : undefined}
+                    aria-current={pathname === item.href ? "page" : pathname.startsWith(`${item.href}/`) ? "location" : undefined}
                     className={cn(
                       "flex min-h-11 items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
-                      pathname === item.href
+                      (pathname === item.href || pathname.startsWith(`${item.href}/`))
                         ? "bg-brand-soft text-brand-soft-ink"
                         : "text-ink hover:bg-surface-subtle"
                     )}
@@ -127,7 +127,7 @@ export function MobileNav() {
           </nav>
 
           <p className="mt-4 border-t border-line pt-4 text-xs text-muted">
-            Vista previa de diseño · Sin registro · Privacidad local
+            Vista previa · Sin registro · Privacidad local
           </p>
         </Dialog.Content>
       </Dialog.Portal>

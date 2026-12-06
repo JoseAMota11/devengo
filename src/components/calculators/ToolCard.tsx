@@ -8,7 +8,7 @@ export interface ToolCardProps {
 }
 
 export function ToolCard({ tool }: ToolCardProps) {
-  const isAvailable = tool.status === "preview" && Boolean(tool.href);
+  const isAvailable = tool.status !== "upcoming" && Boolean(tool.href);
 
   const inner = (
     <>
@@ -38,7 +38,7 @@ export function ToolCard({ tool }: ToolCardProps) {
 
       <div className="mt-4 pt-2 text-xs font-medium">
         {isAvailable ? (
-          <span className="text-brand">Abrir vista previa de diseño</span>
+          <span className="text-brand">{tool.status === "preview" ? "Abrir vista previa de diseño" : "Abrir calculadora"}</span>
         ) : (
           <span className="text-muted">No disponible aún</span>
         )}

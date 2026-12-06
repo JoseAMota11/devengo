@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · Devengo",
   },
   description:
-    "Vista previa de diseño de Devengo, herramienta gratuita de inteligencia salarial para República Dominicana.",
+    "Estimaciones salariales de Devengo para República Dominicana y catálogo de calculadoras.",
   robots: {
     index: false,
     follow: false,

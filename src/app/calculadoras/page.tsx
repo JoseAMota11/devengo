@@ -6,9 +6,9 @@ import { Notice } from "@/components/ui/Notice";
 import { TOOL_CATALOG } from "@/lib/navigation";
 
 export const metadata: Metadata = {
-  title: "Calculadoras (Vista previa)",
+  title: "Calculadoras",
   description:
-    "Catálogo de calculadoras salariales y laborales planificadas para República Dominicana.",
+    "Calculadoras de salario mensual y equivalencias para República Dominicana.",
   robots: {
     index: false,
     follow: false,
@@ -33,20 +33,16 @@ export default function CalculadorasPage() {
           Calculadoras y herramientas
         </h1>
         <p className="text-base text-muted leading-relaxed">
-          Mapa de herramientas previstas para Devengo v1. Durante la Etapa 01
-          solo está habilitada la vista previa de diseño de salario; los módulos
-          restantes se activarán cuando superen su verificación normativa.
+          Estima tu salario de 2026 en República Dominicana y consulta las reglas de cada deducción.
         </p>
       </section>
 
       <Notice
         tone="info"
-        title="Catálogo en estado de vista previa"
+        title="Herramientas en preparación"
         className="mb-8"
       >
-        Las tarjetas marcadas como «No disponible aún» corresponden a etapas
-        posteriores (Etapas 02–04) y permanecen inactivas para evitar pantallas
-        incompletas o cálculos sin validar.
+        Los comparadores y las herramientas de derechos laborales estarán disponibles más adelante.
       </Notice>
 
       <section aria-label="Listado de herramientas">

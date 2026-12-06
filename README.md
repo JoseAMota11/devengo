@@ -2,19 +2,30 @@
 
 Plataforma personal y gratuita de inteligencia salarial para República Dominicana (`es-DO`, `DOP`).
 
-> **Estado actual:** Etapa 01 — Vista previa de diseño y base técnica. No incluye motor fiscal real (AFP, SFS, ISR) ni páginas de producción. Las rutas están marcadas con `noindex, nofollow`.
+> **Estado actual** · El propietario aprobó N05, G02 y la Etapa 02 el 2026-12-05. La auditoría independiente y la revisión focalizada emitieron **PASS CON OBSERVACIONES**. La aprobación corresponde al cierre de la etapa. Las herramientas siguen en vista previa con `noindex, nofollow`. [Limitaciones aceptadas](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento)
+
+## Herramientas disponibles
+
+- `/calculadoras/salario` estima el neto mensual a partir del bruto y desglosa AFP, SFS e ISR. Admite comisiones, horas extra ya liquidadas y cuota sindical autorizada por escrito.
+- `/calculadoras/neto-a-bruto` estima el bruto mensual mínimo para un objetivo neto de sueldo fijo ordinario.
+- `/calculadoras/frecuencias` muestra equivalentes quincenales y semanales a partir de montos mensuales.
+- `/simuladores/proyeccion-anual` suma flujos de 12 meses de sueldo fijo. Con cobertura parcial, presenta solo el subtotal de los meses cubiertos.
+- `/metodologia` explica los supuestos, la escala ISR, el redondeo, las partidas y las fuentes oficiales.
+
+La cobertura va de enero a diciembre de 2026 y supone un empleador, un mes completo y afiliación al Régimen Contributivo. Los cálculos se hacen en el navegador. Quedan fuera la nómina integral de 2027, la regalía, la retención por cheque, el aporte voluntario AFP y los ajustes anuales. El contraste operativo de redondeo con SUIR/IR-4 sigue pendiente. Los resultados son estimaciones informativas y no sustituyen asesoría profesional. [Evidencia de G02](docs/PAYROLL_G02_EVIDENCE.md)
 
 ## Requisitos de entorno
 
 - **Node.js:** `26.13.0` (fijado en `.node-version`; rango soportado `26.x` en `package.json`)
 - **npm:** `11.20.0` (`package-lock.json`)
 
-## Stack principal (Etapa 01)
+## Stack principal
 
 - **Next.js** `16.5.0` (App Router, Turbopack) + **React** `19.3.1`
 - **TypeScript** `5.9.3` (`strict: true`, `noUncheckedIndexedAccess: true`)
 - **Tailwind CSS** `4.3.5` + variables CSS semánticas (`src/app/globals.css`)
 - **Tipografía:** `geist` `1.9.2` (autoalojada, sin dependencia de red en build)
+- **Dominio de nómina:** `decimal.js` y `zod`
 - **UI y accesibilidad:** `lucide-react`, `@radix-ui/react-dialog`, `clsx`, `tailwind-merge`
 - **Pruebas y calidad:** `eslint` `10.16.0` (`eslint-config-next@16.5.0`), `vitest` `5.1.2`, `@testing-library/react`, `@playwright/test` `1.65.2`, `@axe-core/playwright`
 
@@ -42,11 +53,12 @@ npx playwright install chromium
 
 ```text
 src/
-  app/                 # Layout raíz, tokens CSS y rutas activas (/, /calculadoras)
+  app/                 # Layout raíz, tokens CSS y rutas de calculadoras, simuladores y metodología
   components/
     ui/                # Primitivos reutilizables (Button, Badge, Notice, InlineError)
     layout/            # AppShell, Header, MobileNav, Footer, ThemeToggle, BrandLogo
-    calculators/       # Componentes compartidos y prototipo visual de calculadora
+    calculators/       # Formularios, resultados y componentes compartidos
+  domain/              # Cálculo de nómina y registro de reglas y fuentes
   lib/                 # Utilidades de tema, navegación y formateo/parseo visual RD$
   types/               # Tipos de vista previa y navegación
 tests/
