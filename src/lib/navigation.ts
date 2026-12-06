@@ -11,9 +11,9 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   {
     id: "simuladores",
     label: "Simuladores",
-    available: false,
-    badge: "Próximamente",
-    description: "Comparador de ofertas, aumentos e inflación",
+    href: "/simuladores",
+    available: true,
+    description: "Proyección anual del salario ordinario",
   },
   {
     id: "observatorio",
@@ -35,7 +35,7 @@ export const SECONDARY_NAV_ITEMS: readonly NavItem[] = [
   {
     id: "metodologia",
     label: "Metodología",
-    href: "/#metodologia",
+    href: "/metodologia",
     available: true,
     description: "Fuentes oficiales y principios de privacidad",
   },
@@ -43,7 +43,7 @@ export const SECONDARY_NAV_ITEMS: readonly NavItem[] = [
     id: "mis-simulaciones",
     label: "Mis simulaciones",
     available: false,
-    badge: "Etapa 03",
+    badge: "Próximamente",
     description: "Guardado local opcional en el navegador",
   },
 ];
@@ -53,20 +53,39 @@ export const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     id: "salario",
     title: "Salario bruto a neto",
     description:
-      "Vista previa de diseño del desglose de AFP, SFS, ISR y salario neto. El cálculo con normativa verificada se habilitará en la Etapa 02.",
+      "Estima el neto mensual de 2026 y consulta el desglose de AFP, SFS e ISR.",
     category: "fiscal",
-    stageLabel: "Vista previa · Etapa 02",
-    href: "/",
-    status: "preview",
+    stageLabel: "Nómina 2026",
+    href: "/calculadoras/salario",
+    status: "available",
   },
   {
     id: "neto-a-bruto",
     title: "Salario neto a bruto",
     description:
-      "Calcula el salario bruto mensual mínimo necesario para alcanzar un objetivo neto específico.",
+      "Estima el bruto mensual mínimo que alcanza un objetivo neto para 2026.",
     category: "fiscal",
-    stageLabel: "No disponible · Etapa 02",
-    status: "upcoming",
+    stageLabel: "Nómina 2026",
+    href: "/calculadoras/neto-a-bruto",
+    status: "available",
+  },
+  {
+    id: "frecuencias",
+    title: "Equivalencias de salario",
+    description: "Consulta los equivalentes quincenal y semanal de tu estimación mensual.",
+    category: "fiscal",
+    stageLabel: "Nómina 2026",
+    href: "/calculadoras/frecuencias",
+    status: "available",
+  },
+  {
+    id: "proyeccion-anual",
+    title: "Proyección anual de salario",
+    description: "Suma el neto ordinario mes a mes con las reglas aplicables en cada período cubierto.",
+    category: "simuladores",
+    stageLabel: "Nómina 2026",
+    href: "/simuladores/proyeccion-anual",
+    status: "available",
   },
   {
     id: "ofertas",
@@ -74,7 +93,7 @@ export const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     description:
       "Contrasta dos propuestas considerando neto real, gastos recurrentes, beneficios y horas trabajadas.",
     category: "simuladores",
-    stageLabel: "No disponible · Etapa 03",
+    stageLabel: "Próximamente",
     status: "upcoming",
   },
   {
@@ -83,7 +102,7 @@ export const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     description:
       "Evalúa el impacto neto real de un aumento salarial frente a retenciones marginales e inflación.",
     category: "simuladores",
-    stageLabel: "No disponible · Etapa 03",
+    stageLabel: "Próximamente",
     status: "upcoming",
   },
   {
@@ -92,7 +111,7 @@ export const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     description:
       "Estima salario de Navidad y vacaciones conforme al Código de Trabajo y tus meses devengados.",
     category: "laboral",
-    stageLabel: "No disponible · Etapa 04",
+    stageLabel: "Próximamente",
     status: "upcoming",
   },
   {
@@ -101,7 +120,7 @@ export const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     description:
       "Estima preaviso, cesantía y derechos adquiridos separando elegibilidad de monto estimado.",
     category: "laboral",
-    stageLabel: "No disponible · Etapa 04",
+    stageLabel: "Próximamente",
     status: "upcoming",
   },
 ];

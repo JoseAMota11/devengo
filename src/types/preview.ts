@@ -18,13 +18,5 @@ export interface ToolCatalogItem {
   category: "fiscal" | "simuladores" | "laboral" | "datos";
   stageLabel: string;
   href?: string;
-  status: "preview" | "upcoming";
-}
-
-export interface PreviewBreakdownItem {
-  id: "net" | "afp" | "sfs" | "isr";
-  label: string;
-  displayValue: string;
-  note: string;
-  colorToken: string;
+  status: "available" | "preview" | "upcoming";
 }

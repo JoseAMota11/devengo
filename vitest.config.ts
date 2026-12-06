@@ -16,7 +16,11 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
-      include: ["src/lib/**/*.{ts,tsx}", "src/components/**/*.{ts,tsx}"],
+      include: [
+        "src/lib/**/*.{ts,tsx}",
+        "src/components/**/*.{ts,tsx}",
+        "src/domain/**/*.ts",
+      ],
     },
   },
 });

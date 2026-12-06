@@ -1,27 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { BookOpen, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export interface SourceNoteProps {
   title?: string;
   summary: string;
-  details: readonly string[];
+  children: ReactNode;
 }
 
 export function SourceNote({
-  title = "Base legal y vigencia (pendiente de Etapa 02)",
+  title = "Base legal y vigencia",
   summary,
-  details,
+  children,
 }: SourceNoteProps) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
 
   return (
     <div className="rounded-xl border border-hero-control-line bg-hero-surface/50">
       <button
         type="button"
         aria-expanded={open}
+        aria-controls={panelId}
         onClick={() => setOpen((prev) => !prev)}
         className="flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm text-hero-ink transition-colors hover:bg-hero-surface rounded-xl cursor-pointer"
       >
@@ -42,16 +44,10 @@ export function SourceNote({
         />
       </button>
 
-      {open ? (
-        <div className="space-y-2 border-t border-hero-border px-4 py-3.5 text-xs text-hero-muted leading-relaxed">
-          <p>{summary}</p>
-          <ul className="list-disc space-y-1 pl-4">
-            {details.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <div id={panelId} hidden={!open} className="space-y-3 border-t border-hero-border px-4 py-3.5 text-xs text-hero-muted leading-relaxed">
+        <p>{summary}</p>
+        {children}
+      </div>
     </div>
   );
 }

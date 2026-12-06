@@ -9,9 +9,9 @@ const FREQUENCY_OPTIONS: readonly {
   label: string;
   shortNote: string;
 }[] = [
-  { value: "monthly", label: "Mensual", shortNote: "Base mensual" },
-  { value: "biweekly", label: "Quincenal", shortNote: "2 pagos/mes" },
-  { value: "weekly", label: "Semanal prom.", shortNote: "Anual / 52" },
+  { value: "monthly", label: "Mensual", shortNote: "Mes completo" },
+  { value: "biweekly", label: "Quincenal", shortNote: "2 pagos al mes" },
+  { value: "weekly", label: "Semanal", shortNote: "Promedio semanal" },
 ];
 
 export interface FrequencySelectorProps {
@@ -23,7 +23,7 @@ export interface FrequencySelectorProps {
 export function FrequencySelector({
   value,
   onChange,
-  label = "Frecuencia de pago",
+  label = "Equivalencia de montos",
 }: FrequencySelectorProps) {
   const groupName = useId();
 
@@ -50,6 +50,8 @@ export function FrequencySelector({
                 type="radio"
                 name={groupName}
                 value={option.value}
+                aria-label={option.label}
+                aria-describedby={`${groupName}-${option.value}`}
                 checked={checked}
                 onChange={() => onChange(option.value)}
                 className="sr-only"
@@ -63,6 +65,7 @@ export function FrequencySelector({
                 {option.label}
               </span>
               <span
+                id={`${groupName}-${option.value}`}
                 className={cn(
                   "hidden text-[11px] sm:inline",
                   checked ? "text-brand-soft-ink" : "text-muted"

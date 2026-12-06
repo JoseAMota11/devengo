@@ -26,6 +26,12 @@ src/
 ```
 Las rutas usan slugs en español: `/`, `/calculadoras`, `/calculadoras/salario`, `/calculadoras/neto-a-bruto`, `/calculadoras/regalia`, `/calculadoras/vacaciones`, `/calculadoras/prestaciones`, `/calculadoras/horas-extras`, `/calculadoras/bonificacion`, `/calculadoras/costo-empresarial`, `/simuladores`, `/simuladores/ofertas`, `/simuladores/aumentos`, `/simuladores/poder-adquisitivo`, `/simuladores/proyeccion-anual`, `/observatorio`, `/mis-simulaciones`, `/aprende`, `/metodologia`. La página inicial reutiliza el componente salarial. Jornada nocturna se integra a horas extra con desglose. Evitar rutas duplicadas indexables; decidir canonical y metadata por contenido.
 
+En N04, la navegación principal enlaza a `/simuladores` y tanto esa sección como el catálogo enlazan a `/simuladores/proyeccion-anual`, una ruta estática con formulario cliente. El enlace de retorno de la proyección lleva a `/simuladores`. El dominio proyecta el sueldo ordinario invocando el estimador directo por mes y acumula resultados cuantizados. La calculadora mensual comparte los controles de contexto y clasifica sus partidas en el dominio. Los escenarios viven en el estado local de cada formulario, sin persistencia ni envío de datos salariales.
+
+En N05, `/metodologia` sirve una página estática enlazada desde inicio, el pie y el menú móvil. Usa referencias institucionales del registro sin recibir datos salariales.
+
+N03 habilita las equivalencias en `/calculadoras/frecuencias`. Inicio, salario directo, inverso y equivalencias comparten un único componente cliente. Cada ruta aporta la selección inicial y mantiene el monto y la fecha en estado local de la instancia. El cálculo se basa en valores mensuales y las rutas conservan la política de indexación de la vista previa.
+
 ## Fronteras y contratos
 - Server Components por defecto para layout, contenido, metadata y datasets pequeños; client boundary alrededor de formularios/tema/gráficos. No marcar toda la app `use client`.
 - UI -> validación -> función pura del dominio -> resultado estructurado -> presentación. Dominio no importa React, DOM, almacenamiento ni Next. Configuración seleccionada explícitamente por fecha; reglas externas validadas antes de compilar/publicar.

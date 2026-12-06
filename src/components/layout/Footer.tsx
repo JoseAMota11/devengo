@@ -51,11 +51,11 @@ export function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            Aviso: Esta es una vista previa de diseño (Etapa 01). No constituye
-            cálculo fiscal real ni asesoría legal o tributaria.
+          <p className="max-w-2xl">
+            Devengo ofrece estimaciones informativas. Sus resultados no constituyen una determinación
+            oficial ni sustituyen la asesoría legal, laboral o tributaria profesional.
           </p>
-          <p className="font-mono">RD · DOP (RD$) · Etapa 01</p>
+          <p className="font-mono">RD · DOP (RD$)</p>
         </div>
       </div>
     </footer>

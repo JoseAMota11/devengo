@@ -1,20 +1,18 @@
-import type { PreviewBreakdownItem } from "@/types/preview";
-
 export interface BreakdownBarProps {
-  items: readonly PreviewBreakdownItem[];
+  items: readonly {
+    id: string;
+    label: string;
+    amount: string;
+    displayValue: string;
+    colorToken: string;
+  }[];
   caption: string;
 }
 
 export function BreakdownBar({ items, caption }: BreakdownBarProps) {
   return (
     <div className="space-y-4">
-      <div
-        role="img"
-        aria-label="Barra neutral en espera de cálculo fiscal (Etapa 02)"
-        className="flex h-3 w-full items-center overflow-hidden rounded-full bg-hero-surface ring-1 ring-hero-border"
-      >
-        <div className="h-full w-full bg-hero-border/45" />
-      </div>
+      <BreakdownSegments items={items} />
 
       <table className="w-full border-collapse text-left text-sm">
         <caption className="sr-only">{caption}</caption>
@@ -40,9 +38,6 @@ export function BreakdownBar({ items, caption }: BreakdownBarProps) {
                   />
                   <span className="font-medium">{item.label}</span>
                 </span>
-                <span className="mt-0.5 block pl-4.5 text-xs text-hero-muted">
-                  {item.note}
-                </span>
               </th>
               <td className="py-2.5 text-right font-mono text-sm font-medium text-hero-ink tabular-nums whitespace-nowrap">
                 {item.displayValue}
@@ -51,6 +46,25 @@ export function BreakdownBar({ items, caption }: BreakdownBarProps) {
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+export function BreakdownSegments({ items }: {
+  items: readonly Pick<BreakdownBarProps["items"][number], "id" | "amount" | "colorToken">[];
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex h-3 w-full items-center overflow-hidden rounded-full bg-hero-surface ring-1 ring-hero-border"
+    >
+      {items.map((item) => (
+        <div
+          key={item.id}
+          className="h-full basis-0"
+          style={{ flexGrow: Number(item.amount), backgroundColor: item.colorToken }}
+        />
+      ))}
     </div>
   );
 }
