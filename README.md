@@ -2,14 +2,17 @@
 
 Plataforma personal y gratuita de inteligencia salarial para República Dominicana (`es-DO`, `DOP`).
 
-> **Estado actual** · El propietario aprobó N05, G02 y la Etapa 02 el 2026-12-05. La auditoría independiente y la revisión focalizada emitieron **PASS CON OBSERVACIONES**. La aprobación corresponde al cierre de la etapa. Las herramientas siguen en vista previa con `noindex, nofollow`. [Limitaciones aceptadas](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento)
+> **Estado actual** · El propietario cerró la etapa 03 el 2026-12-06. S01–S05 y G03 están `APPROVED`. La revisión independiente emitió **PASS** para S05 y **PASS CON OBSERVACIONES** para G03. Las herramientas siguen en vista previa con `noindex, nofollow`. [Cierre de la etapa 03](PROGRESS.md#etapa-03--aprobación-formal-de-s05-y-g03) · [Limitaciones de nómina](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento)
 
 ## Herramientas disponibles
 
-- `/calculadoras/salario` estima el neto mensual a partir del bruto y desglosa AFP, SFS e ISR. Admite comisiones, horas extra ya liquidadas y cuota sindical autorizada por escrito.
+- `/calculadoras/salario` estima el neto mensual a partir del bruto y desglosa AFP, SFS e ISR. Admite comisiones, horas extra ya liquidadas, incentivos de desempeño confirmados como Otras remuneraciones y cuota sindical autorizada por escrito.
 - `/calculadoras/neto-a-bruto` estima el bruto mensual mínimo para un objetivo neto de sueldo fijo ordinario.
 - `/calculadoras/frecuencias` muestra equivalentes quincenales y semanales a partir de montos mensuales.
 - `/simuladores/proyeccion-anual` suma flujos de 12 meses de sueldo fijo. Con cobertura parcial, presenta solo el subtotal de los meses cubiertos.
+- `/simuladores/ofertas` compara el efectivo disponible de dos ofertas de empleo después de los gastos declarados.
+- `/simuladores/aumentos` estima el cambio de sueldo por monto, porcentaje u objetivo neto. Admite inflación manual y gastos opcionales.
+- `/mis-simulaciones` permite volver a abrir y administrar las simulaciones guardadas explícitamente en el navegador.
 - `/metodologia` explica los supuestos, la escala ISR, el redondeo, las partidas y las fuentes oficiales.
 
 La cobertura va de enero a diciembre de 2026 y supone un empleador, un mes completo y afiliación al Régimen Contributivo. Los cálculos se hacen en el navegador. Quedan fuera la nómina integral de 2027, la regalía, la retención por cheque, el aporte voluntario AFP y los ajustes anuales. El contraste operativo de redondeo con SUIR/IR-4 sigue pendiente. Los resultados son estimaciones informativas y no sustituyen asesoría profesional. [Evidencia de G02](docs/PAYROLL_G02_EVIDENCE.md)

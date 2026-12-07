@@ -6,12 +6,12 @@ Fecha inicial: 2026-12-05. Última actualización: 2026-12-06. Etapa 01 aprobada
 |---|---|---|---|
 | 01 | APPROVED | B01–B04 + 17/17 hallazgos resueltos + revisión diferencial final Claude Code (`PASS CON OBSERVACIONES`, recomienda aprobar `G01`: 23/23 unitarias, 6/6 E2E, `npm ci`, lint, typecheck, build, `npm audit` 0 vulnerabilidades) + `G01-R18` mitigado por validación manual en Edge + cierre `O1`, `O3`, `O5` | Aprobado — 2026-12-05 |
 | 02 | APPROVED | N01 y N02 cerrados. N03 a N05 `APPROVED`. G02 `APPROVED` tras auditoría independiente y revisión focalizada con `PASS CON OBSERVACIONES`. [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md) | Aprobación explícita del propietario — 2026-12-05 |
-| 03 | READY_FOR_REVIEW | S01–S04 `APPROVED`. Revisión independiente de AGY con S05 `PASS` y G03 `PASS CON OBSERVACIONES`, 10/10 criterios aprobados. | S01–S04 aprobados por el propietario. G03 pendiente de su decisión. |
+| 03 | APPROVED | S01–S05 `APPROVED`. S05 obtuvo `PASS` independiente y G03 obtuvo `PASS CON OBSERVACIONES`, con 10/10 criterios y 8/8 comprobaciones independientes de navegador. [Cierre de la etapa 03](#etapa-03--aprobación-formal-de-s05-y-g03) | S01–S05 y G03 aprobados por el propietario. Cierre de etapa — 2026-12-06. |
 | 04 | TODO | — | pendiente |
 | 05 | TODO | — | pendiente |
 
-## Etapa activa
-Etapa 03 (`feat/03-simulators`, base `3e62fab`). S01–S04 `APPROVED` por el propietario. G02 `APPROVED` por el propietario el 2026-12-05. S05 `READY_FOR_REVIEW` con dictamen independiente `PASS`. G03 pendiente de decisión del propietario.
+## Estado actual
+Etapa 03 cerrada documentalmente en `feat/03-simulators`, base `3e62fab`. La implementación está en `bbbfb90`. S01–S05 y G03 están `APPROVED` por decisión del propietario. La etapa 04 sigue `TODO`. Las herramientas permanecen en vista previa.
 
 ## Registro por tarea (añadir entradas, no borrar historial)
 - Fecha / etapa / ID: 2026-12-05 / Etapa 01 / B01
@@ -686,7 +686,7 @@ El resultado general comunicado por el propietario consta en el registro siguien
 
 - **Dictamen comunicado por el propietario.** AGY emitió `PASS` para S05 y `PASS CON OBSERVACIONES` para G03, con 10/10 criterios de G03 aprobados en la revisión. Reportó 212/212 unitarias, 45/45 E2E en Chromium y 8/8 comprobaciones independientes de navegador.
 - **Cobertura confirmada por AGY.** En orden de sentencias, ramas, funciones y líneas, el dominio registró 99.34 %, 97.79 %, 100 % y 100 %. El almacenamiento registró 99.04 %, 97.40 %, 100 % y 100 %.
-- **Validación del propietario.** Reportó satisfactorias las pruebas manuales en Edge con zoom nativo al 200 %, Firefox y Narrador, y la revisión visual. El reporte corresponde al árbol revisado antes de estos ajustes finales. G03 sigue pendiente de su decisión formal.
+- **Validación del propietario.** Reportó satisfactorias las pruebas manuales en Edge con zoom nativo al 200 %, Firefox y Narrador, y la revisión visual. El reporte corresponde al árbol revisado antes de estos ajustes finales. La decisión formal se registró en el cierre de la etapa.
 - **G03-OBS-B1.** S02 incorpora `wcag22aa` en los escaneos axe de aumentos y objetivo neto de la auditoría visual.
 - **S04-UX01.** «Guardar simulación» se integra en el resumen de nómina directa e inversa, proyección, ofertas y aumentos como acción secundaria con un icono decorativo de marcador. Se conserva el diálogo de confirmación, el retorno de foco y el aviso de guardado al recuperar las mismas entradas después de un borrador inválido. En resultados sin cálculo válido se oculta la acción.
 - **Límites y release.** Continúan los pendientes de WebKit, Lighthouse y Vercel Preview y los límites fiscales, documentales y del almacenamiento sin Web Locks. [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento) · [Arquitectura](docs/ARCHITECTURE.md#fronteras-y-contratos)
@@ -696,3 +696,68 @@ El resultado general comunicado por el propietario consta en el registro siguien
 **Evidencia visual.** Estado guardado de aumentos a 320 px en `test-results/g03-screenshots/aumento-guardado-dark-320.png`. La ejecución final actualizó las capturas de nómina en `test-results/n03-screenshots/`, proyección en `test-results/n04-screenshots/`, ofertas en `test-results/s01-ux-screenshots/` y aumentos y objetivo en `test-results/s05-screenshots/`. Informe en `playwright-report/index.html`.
 
 **Archivos de la ronda.** `src/components/scenarios/SaveScenario.tsx`, `src/components/calculators/{ResultPanel,SalaryCalculator,SalaryResult,SalaryProjection}.tsx`, `src/components/simulators/{OfferResults,OfferSimulator,RaiseSimulator}.tsx`, `tests/e2e/{saved-scenarios,simulators-block-b}.spec.ts`, `PROGRESS.md` y `CHANGELOG.md`. Los archivos de simuladores, guardado y sus regresiones ya estaban sin seguimiento. La ronda no añade archivos de código ni dependencias.
+
+## Etapa 03 — Aprobación formal de S05 y G03
+
+**2026-12-06.** El propietario aprobó formalmente S05 y G03 y cerró documentalmente la etapa 03. S01–S05 y G03 quedan `APPROVED`. La aprobación corresponde a la etapa de simuladores en vista previa. La etapa 04 sigue `TODO` y la publicación queda pendiente.
+
+- **Dictamen independiente.** S05 obtuvo `PASS`. G03 obtuvo `PASS CON OBSERVACIONES`, con 10/10 criterios aprobados y 8/8 comprobaciones independientes de navegador. Estos dictámenes se conservan como resultados de la revisión. [Dictamen y ajustes finales](#g03--dictamen-independiente-y-ajustes-finales)
+- **Ajustes de cierre.** G03-OBS-B1 se atendió con la etiqueta `wcag22aa` en los escaneos axe de S02. S04-UX01 integró «Guardar simulación» como acción secundaria con marcador. La ejecución de Codex verificó el consentimiento explícito, el retorno del foco, el aviso de guardado y el comportamiento a 320 px.
+- **Evidencia final.** Pasaron 212/212 unitarias y 45/45 E2E en Chromium sobre el build de producción, incluidas las 21 de G01/G02. El propietario reportó satisfactorias sus validaciones manuales en Edge al 200 %, Firefox y Narrador y su revisión visual. La cobertura previamente verificada fue 99.34 % de sentencias y 97.79 % de ramas en dominio, y 99.04 % de sentencias y 97.40 % de ramas en almacenamiento. Ambos registraron 100 % en funciones y líneas. Se usó la evidencia existente en este cierre documental.
+- **Límites y pendientes.** La nómina integral de 2027 sigue deshabilitada. La regalía y la comparación de vigencias 2026/2027 siguen N/D. Permanece pendiente el contraste operativo con SUIR/IR-4, el seguimiento de TC-01-2026-0010 y el cotejo directo de la Resolución 72-03. El contexto estándar mantiene el mínimo sectorial sin verificar. Sin Web Locks, el respaldo tiene el límite documentado para escrituras simultáneas. Quedan pendientes WebKit, Lighthouse y Vercel Preview para el alcance aplicable de release. [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento) · [Arquitectura](docs/ARCHITECTURE.md#fronteras-y-contratos)
+
+### Inventario del commit de etapa 03
+
+Rama `feat/03-simulators`, base `3e62fab`. El commit `bbbfb90` ya integra 41 archivos con el mensaje sugerido `feat: add salary decision simulators`. El cierre documental pendiente en el árbol de trabajo comprende `CHANGELOG.md`, `PROGRESS.md` y `README.md`. El inventario de abajo incluye ambos conjuntos, con 42 archivos distintos frente a la base. Los reportes de Playwright, las capturas de prueba y la cobertura se mantienen como evidencia local en directorios ignorados por Git.
+
+**21 archivos modificados frente a la base**
+
+```text
+CHANGELOG.md
+PROGRESS.md
+README.md
+docs/ARCHITECTURE.md
+docs/CALCULATION_SPEC.md
+docs/PAYROLL_N01_EVIDENCE.md
+src/app/metodologia/page.tsx
+src/app/page.tsx
+src/app/simuladores/page.tsx
+src/components/calculators/AdditionalPayrollFields.tsx
+src/components/calculators/AdvancedFields.tsx
+src/components/calculators/ResultPanel.tsx
+src/components/calculators/SalaryCalculator.tsx
+src/components/calculators/SalaryProjection.tsx
+src/components/calculators/SalaryResult.tsx
+src/components/ui/Button.tsx
+src/domain/payroll/contracts.ts
+src/domain/payroll/project-payroll.ts
+src/domain/regulations/payroll-additional-rules.ts
+src/lib/navigation.ts
+tests/e2e/payroll-n04.spec.ts
+```
+
+**21 archivos añadidos frente a la base, incluidos en `bbbfb90`**
+
+```text
+src/app/mis-simulaciones/page.tsx
+src/app/simuladores/aumentos/page.tsx
+src/app/simuladores/ofertas/page.tsx
+src/components/scenarios/SaveScenario.tsx
+src/components/scenarios/SavedScenarios.tsx
+src/components/scenarios/ScenarioDialog.tsx
+src/components/scenarios/useRecoveredDraft.ts
+src/components/simulators/OfferResults.tsx
+src/components/simulators/OfferSimulator.tsx
+src/components/simulators/RaiseSimulator.tsx
+src/domain/simulations/compare-offers.ts
+src/domain/simulations/compare-raise.ts
+src/lib/storage/scenario-schema.ts
+src/lib/storage/scenario-storage.ts
+tests/e2e/offer-comparison.spec.ts
+tests/e2e/saved-scenarios.spec.ts
+tests/e2e/simulators-block-b.spec.ts
+tests/unit/offer-comparison.test.ts
+tests/unit/payroll-s03.test.ts
+tests/unit/raise-comparison.test.ts
+tests/unit/scenario-storage.test.ts
+```
