@@ -95,6 +95,76 @@ La página `/metodologia` reúne alcance, bases, tasas, topes, redondeo, partida
 Ofertas A/B: igual fecha y horizonte por defecto, usar motor fiscal por escenario; bruto/neto ordinario, extraordinarios monetarios verificados, costos personales fuera de nómina, beneficios no monetarios en columna independiente. No sumar seguro/beneficios en especie al efectivo disponible. Total disponible = neto monetario verificado − gastos declarados; bonificación variable en escenarios identificados y no garantizada. Ingreso efectivo/hora = disponible / horas en el período (desplazamiento opcional separado). Divisor cero => no disponible. Delta porcentual cuando base positiva; de lo contrario N/D.
 Aumento: nuevo bruto = base × (1 + aumento/100); usar ambos netos y comparar variación absoluta/relativa. Aumento real = (1+g)/(1+inflación)−1, mismas unidades/horizonte, inflación >−100%. Ahorro opcional = disponible − gastos adicionales, no restar gastos dos veces. Comparación 2026/2027 solo con reglas completas; mantener montos y contexto constantes y distinguir cambios de vigencia.
 
+### S01 — Comparación de ofertas en 2026
+
+- La fecha civil del mes y el horizonte se comparten entre A y B. Por defecto se usa el año calendario 2026. El horizonte alterno abarca 12 meses desde el mes de la fecha seleccionada. Se estima el sueldo fijo con el motor ordinario y se acumula el bruto y el neto con la proyección por mes. Si hay cobertura parcial, el disponible, los gastos, los beneficios y la diferencia acumulada corresponden solo a esos meses. El total completo es N/D.
+- Los beneficios monetarios recurrentes y el bono se admiten como importes netos declarados con tratamiento ya confirmado, fuera del cálculo de la nómina ordinaria. Los importes en blanco se omiten y los pagos ya incluidos en el sueldo se declaran una sola vez. Un beneficio en especie se muestra como valor separado del efectivo. La modalidad laboral describe la oferta y las horas y gastos se declaran de forma explícita. Se mantiene el contexto estándar y el mínimo sectorial queda sin verificar.
+- Disponible ordinario = neto ordinario + beneficios netos en efectivo − gastos personales. La alternativa con bono agrega un único cobro neto posible al disponible del horizonte completo. En cobertura parcial se muestra el importe declarado del bono y el efectivo con bono queda N/D. La regalía se muestra como N/D.
+- El efectivo por hora usa el disponible del mes × 12 ÷ (52 × horas semanales de trabajo). El traslado tiene una segunda métrica con sus horas añadidas al divisor cuando se declaran. Sin horas de trabajo o con cero, ambas métricas quedan N/D. Se redondean al centavo los cocientes monetarios, representando cualquier cero cuantizado como `0.00` y conservando el signo de los importes negativos distintos de cero.
+- Por oferta, la suma semanal de trabajo y traslado admite hasta 168 horas inclusive, el límite físico de 7 × 24 horas. Si la suma lo excede, se suspende la comparación y un único error queda asociado a ambos campos.
+- La diferencia de efectivo se presenta como B − A y (B − A) ÷ A × 100 si A es positiva. El porcentaje se redondea a dos decimales.
+
+#### Fixtures sintéticos de S01
+
+**S01-BASE.** Usar el 1 de febrero de 2026 y el año calendario 2026 con el contexto ordinario estándar. A es híbrida y B es presencial. Los netos corresponden a ORD-02/04/05 y PROY-01/02. La aritmética se cotejó con `decimal` de Python usando los topes, tasas y tramos de esas referencias, con redondeo mitad hacia arriba y tolerancia de RD$0.00 en resultados a centavos. [Fixtures de nómina](PAYROLL_N01_FIXTURES.md) · [Evidencia de fuentes](PAYROLL_N01_EVIDENCE.md)
+
+| Entrada | A | B |
+|---|---:|---:|
+| Sueldo bruto mensual | 50,000.00 | 500,000.00 |
+| Beneficios netos en efectivo al mes | 2,500.00 | 1,750.00 |
+| Beneficios en especie al mes | 4,000.00 | 9,000.00 |
+| Gastos al mes | 3,500.00 | 8,250.00 |
+| Horas de trabajo / traslado por semana | 40 / 5 | 44 / 8 |
+| Bono eventual neto | 8,000.00 | 12,000.00 |
+
+| Resultado esperado | A | B |
+|---|---:|---:|
+| Sueldo neto ordinario del mes | 45,191.00 | 371,124.72 |
+| Disponible del mes = neto + efectivo − gastos | 44,191.00 | 364,624.72 |
+| Disponible por hora de trabajo / con traslado | 254.95 / 226.62 | 1,912.37 / 1,618.16 |
+| Sueldo bruto anual | 600,000.00 | 6,000,000.00 |
+| Sueldo neto ordinario anual | 542,292.00 | 4,454,516.12 |
+| Beneficios netos en efectivo anuales | 30,000.00 | 21,000.00 |
+| Beneficios en especie anuales | 48,000.00 | 108,000.00 |
+| Gastos anuales | 42,000.00 | 99,000.00 |
+| Disponible anual usando los 12 netos | 530,292.00 | 4,376,516.12 |
+| Disponible anual si se cobra el bono | 538,292.00 | 4,388,516.12 |
+| Regalía pascual | N/D | N/D |
+
+Mensual B − A = RD$320,433.72 y 725.11 %. Anual B − A = RD$3,846,224.12 y 725.30 %. Cada variante siguiente parte de S01-BASE y cambia únicamente la entrada indicada.
+
+| Caso | Cambio de entrada | Resultado esperado |
+|---|---|---|
+| S01-VIGENCIA | Cambiar la fecha al 31 de enero de 2026. | Neto mensual de B RD$372,144.20 y disponible mensual de B RD$365,644.20. El neto anual de B sigue en RD$4,454,516.12. |
+| S01-PARCIAL | Elegir el 31 de diciembre de 2026 y «12 meses desde el mes elegido». | Solo diciembre de 2026 aporta al horizonte diciembre 2026–noviembre 2027. Subtotales disponibles A/B RD$44,191.00 / RD$364,624.72. Diferencia RD$320,433.72 y 725.11 %. Total de 12 meses y efectivo con bono N/D. |
+| S01-CERO | En A, subir gastos mensuales a RD$47,691.00 y escribir 0 horas de trabajo. En B, borrar las dos entradas de horas. | A dispone de RD$0.00 y B de RD$364,624.72 al mes. Diferencia RD$364,624.72 y porcentaje N/D. Las dos métricas por hora quedan N/D en ambas ofertas. |
+| S01-NEGATIVO | En A, subir gastos mensuales a RD$47,692.00 y borrar el traslado. | A dispone de −RD$1.00 al mes y −RD$12.00 al año. Efectivo por hora de trabajo de A −RD$0.01 y con traslado N/D. Diferencia anual RD$4,376,528.12 y porcentaje N/D. |
+| S01-CENTAVO | Copiar las entradas de A a B y cambiar los gastos de B a RD$3,500.01. En A, escribir 0 horas de traslado. | Diferencia mensual −RD$0.01 y 0.00 %. Las dos métricas por hora de A valen RD$254.95. |
+| S01-FUERA | Probar 31 de diciembre de 2025 y 1 de enero de 2027. | Fecha fuera de cobertura y ninguna cifra de comparación. |
+| S01-INVÁLIDO | Probar por separado un salario vacío, un gasto negativo o `40,5` horas. | Ninguna cifra de comparación. Salario vacío deja el estado pendiente. Gasto negativo y horas ambiguas muestran el error en el campo. |
+| S01-REV-B1 | En A, escribir 12 horas semanales de trabajo y 12 de traslado. Probar gastos mensuales de RD$47,691.25, RD$47,691.26, RD$47,691.51 y RD$47,691.52. | Efectivo por hora de trabajo / con traslado, respectivamente, de `0.00 / 0.00`, `-0.01 / 0.00`, `-0.01 / 0.00` y `-0.01 / -0.01`. Los divisores equivalen a 52 y 104 horas mensuales. |
+| S01-REV-B2 | En A, escribir 120.10 horas semanales de trabajo y probar 47.89, 47.90 y 47.91 de traslado. | Para 167.99 y 168.00, el efectivo por hora con traslado es RD$60.71 y RD$60.70. Con 168.01, ambos campos quedan vinculados al mismo error y se oculta el resultado. |
+
+Los casos del contrato de dominio también comprueban la fecha civil imposible `2026-02-30`, un horizonte ajeno al contrato, montos que exceden el máximo técnico, horas mayores de 168, `NaN`, `Infinity` y partidas adicionales ajenas a S01. Todos devuelven `invalid` sin importes. Un contexto de mes incompleto o un sueldo inferior al mínimo declarado devuelve `unsupported` sin importes. El mínimo declarado se verifica en el contrato de dominio y queda fuera de los controles de S01.
+
+### S02 — Aumento, objetivo neto e inflación manual
+
+- Sueldo fijo mensual. Ambos escenarios se calculan en la misma fecha civil de 2026 y con el mismo contexto contributivo ordinario. El aumento se introduce como monto bruto o porcentaje no negativo. El nuevo bruto se redondea al centavo antes de estimar nómina. El objetivo neto usa el inverso de F02 y muestra el menor bruto que lo alcanza y el excedente al centavo. Un objetivo inferior al actual puede dar un cambio negativo.
+- Variación de bruto y neto = propuesto − actual. El porcentaje requiere base actual positiva. Las deducciones marginales se muestran como diferencia de deducciones y como porcentaje de la diferencia de bruto. Con cambio de bruto cero, la segunda medida queda N/D.
+- El escenario de poder adquisitivo usa inflación manual acumulada para 12 meses, con el sueldo actual a precios del año base y el propuesto al final del escenario. La inflación debe superar −100 %. Neto propuesto real = neto propuesto ÷ (1 + inflación/100). Cambio real del neto = (neto propuesto real ÷ neto actual − 1) × 100 cuando el neto actual es positivo. Se calcula el porcentaje antes de redondear el neto real. La vigencia fiscal se mantiene fija para aislar el efecto del aumento y los precios.
+- La presentación de S05 reúne las variaciones nominales del bruto y el neto con la variación real en 12 meses cuando se declara inflación, incluso si es 0 %. Los cambios conservan su signo, cero se muestra sin signo y los porcentajes con base cero se indican como N/D. En objetivo neto, la cifra principal es el bruto mensual necesario y debajo se muestran el neto alcanzado, el objetivo y el excedente.
+- Si se declaran gastos mensuales, se resta el mismo importe una vez de cada neto y se muestra el saldo nominal, incluso si es negativo. Inflación y gastos en blanco dejan fuera sus resultados. Ninguna entrada se envía ni se guarda.
+
+**Fixture S02.** Febrero de 2026, bruto mensual actual RD$50,000 y aumento RD$5,000 o 10 %. Bruto propuesto RD$55,000, AFP RD$1,578.50, SFS RD$1,672.00 e ISR RD$2,559.67. Los netos actual y propuesto son RD$45,191.00 y RD$49,189.83. La diferencia neta es RD$3,998.83 (8.85 %) y las deducciones suben RD$1,001.17, un 20.02 % del aumento bruto. Inflación 5 % produce neto real RD$46,847.46 y cambio real 3.67 %. Inflación −2 % produce RD$50,193.70 y 11.07 %. Con gastos RD$48,000 los saldos son −RD$2,809.00 y RD$1,189.83. Objetivo RD$45,191.00 requiere bruto mínimo RD$50,000.00. Importes cotejados con `decimal` de Python y el fixture INV de nómina, a tolerancia RD$0.00. [Fixtures de nómina](PAYROLL_N01_FIXTURES.md)
+
+### S03 — Incentivo monetario de desempeño en la nómina directa
+
+- En bruto a neto, el incentivo de desempeño exige un importe monetario pagado por el mismo empleador en el mes y confirmación de que figura aparte como Otras remuneraciones. Se incluye una vez en el ingreso gravado por ISR y se conserva la base ordinaria de AFP/SFS, con las comisiones cotizables cuando correspondan. La etiqueta «incentivo» por sí sola es insuficiente. Quedan fuera pagos fijos que integren sueldo, comisiones mal clasificadas, bonos genéricos y beneficios en especie.
+- Se conservan la comisión salarial en las tres bases y las horas extra como importe ya liquidado y pagado, sin cálculo del recargo. El incentivo nuevo se limita a la nómina directa de 2026. El inverso, la proyección ordinaria y S01 conservan su contrato.
+- La comparación 2026/2027 queda N/D. La escala ISR 2027 está documentada y falta validar el paquete combinado TSS/retención de 2027. [Evidencia y alcance de S03](PAYROLL_N01_EVIDENCE.md#s03--incentivo-monetario-identificado)
+
+**Fixtures S03.** Febrero de 2026, sueldo RD$50,000 e incentivo confirmado RD$10,000. Bruto RD$60,000, AFP RD$1,435.00, SFS RD$1,520.00, base mensual ISR RD$57,045.00, ISR RD$3,604.85 y neto RD$53,440.15. Si se añaden RD$10,000 de comisión y RD$10,000 de horas extra, la base previa a topes es RD$60,000, el bruto RD$80,000, la base mensual ISR RD$76,454.00 y el neto RD$68,757.56. Para sueldo RD$450,000, comisión RD$30,000, horas extra RD$20,000 e incentivo RD$10,000, el neto es RD$379,644.20 el 31 de enero y RD$378,624.72 el 1 de febrero. Contraste independiente con `decimal` de Python, redondeo mitad hacia arriba al centavo y tolerancia RD$0.00.
+
 ## 4. Laboral (etapa 04)
 No programar constantes de días, divisores, tasas, recargos o límites sin verificar artículo vigente, reglamento y excepción. Preparar matriz de investigación por módulo:
 | Módulo | Entradas mínimas y decisiones a verificar |

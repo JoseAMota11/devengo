@@ -33,10 +33,11 @@ export const ordinaryPayrollInput = commonInput.extend({ grossMonthly: money });
 const additionalItem = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("commission"), amount: money }),
   z.strictObject({ kind: z.literal("paid-overtime"), amount: money }),
+  z.strictObject({ kind: z.literal("performance-incentive"), amount: money, reportedAsOtherRemuneration: z.literal(true) }),
   z.strictObject({ kind: z.literal("union-dues"), amount: money, authorizedInWriting: z.literal(true) }),
 ]);
 export const directPayrollInput = ordinaryPayrollInput.extend({
-  additionalItems: z.array(additionalItem).max(3).refine(
+  additionalItems: z.array(additionalItem).max(additionalItem.options.length).refine(
     (items) => new Set(items.map(({ kind }) => kind)).size === items.length,
     "Ingresa un total mensual por cada tipo de partida.",
   ).optional(),

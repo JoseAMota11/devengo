@@ -11,14 +11,18 @@ import { FrequencySelector } from "./FrequencySelector";
 import { MoneyInput } from "./MoneyInput";
 import { SalaryResult } from "./SalaryResult";
 import { Button } from "@/components/ui/Button";
+import { SaveScenario } from "@/components/scenarios/SaveScenario";
+import { draftMoney, useRecoveredDraft } from "@/components/scenarios/useRecoveredDraft";
 import { calculatePayroll } from "@/domain/payroll/calculate-payroll";
 import { calculateGrossFromNet } from "@/domain/payroll/calculate-gross";
 import { initialPayrollDate } from "@/domain/payroll/coverage";
 import { getCurrentRdCivilDate, validateCivilDate } from "@/lib/format/date";
 import { formatDopPreview, parseMoneyInput } from "@/lib/format/money";
 import type { FrequencyOption } from "@/types/preview";
+import type { ScenarioData } from "@/lib/storage/scenario-schema";
 
 type SalaryMode = "gross" | "net";
+type SavedPayroll = Extract<ScenarioData, { kind: "payroll" }>["inputs"];
 type CalculatorHeading = { title: string; description: string };
 
 const modeHeadings: Record<SalaryMode, CalculatorHeading> = {
@@ -42,26 +46,46 @@ function readServerDate() {
   return "";
 }
 
+function restoreAdditional(initial: SavedPayroll | undefined) {
+  const draft = { ...emptyAdditionalDraft };
+  if (initial?.mode !== "gross") return draft;
+  for (const item of initial.additionalItems ?? []) {
+    draft[item.kind] = item.amount;
+    if (item.kind === "union-dues") draft.authorizedInWriting = item.authorizedInWriting;
+    if (item.kind === "performance-incentive") draft.reportedAsOtherRemuneration = item.reportedAsOtherRemuneration;
+  }
+  return draft;
+}
+
 export function SalaryCalculator({
   initialMode = "gross",
   initialFrequency = "monthly",
   heading,
+  initial,
+  onDirtyChange,
 }: {
   initialMode?: SalaryMode;
   initialFrequency?: FrequencyOption;
   heading?: "mode" | CalculatorHeading;
+  initial?: SavedPayroll;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const modeGroup = useId();
   const today = useSyncExternalStore(subscribeToDate, getCurrentRdCivilDate, readServerDate);
-  const [mode, setMode] = useState<SalaryMode>(initialMode);
-  const [amounts, setAmounts] = useState(emptyAmounts);
-  const [chosenDate, setChosenDate] = useState<string | null>(null);
-  const [frequency, setFrequency] = useState(initialFrequency);
-  const [useSectorMinimum, setUseSectorMinimum] = useState(false);
-  const [rawMinimum, setRawMinimum] = useState("");
-  const [additionalDraft, setAdditionalDraft] = useState(emptyAdditionalDraft);
+  const [mode, setMode] = useState<SalaryMode>(initial?.mode ?? initialMode);
+  const [amounts, setAmounts] = useState(() => initial?.mode === "gross" ? { ...emptyAmounts, gross: initial.grossMonthly }
+    : initial?.mode === "net" ? { ...emptyAmounts, net: initial.targetNetMonthly } : emptyAmounts);
+  const [chosenDate, setChosenDate] = useState<string | null>(initial?.date ?? null);
+  const [frequency, setFrequency] = useState(initial?.frequency ?? initialFrequency);
+  const [useSectorMinimum, setUseSectorMinimum] = useState(Boolean(initial?.minimum));
+  const [rawMinimum, setRawMinimum] = useState(initial?.minimum ?? "");
+  const [additionalDraft, setAdditionalDraft] = useState(() => restoreAdditional(initial));
   const additional = useMemo(() => readAdditionalDraft(additionalDraft), [additionalDraft]);
   const [announcement, setAnnouncement] = useState("");
+  useRecoveredDraft(onDirtyChange, () => [
+    chosenDate, mode, draftMoney(amounts.gross), draftMoney(amounts.net), frequency, useSectorMinimum, draftMoney(rawMinimum),
+    Object.values(additionalDraft).map((value) => typeof value === "string" ? draftMoney(value) : value),
+  ]);
   const activeHeading = heading === "mode" ? modeHeadings[mode] : heading;
 
   const date = chosenDate ?? initialPayrollDate(today);
@@ -83,12 +107,13 @@ export function SalaryCalculator({
     if (!context) return null;
 
     if (mode === "net") return calculateGrossFromNet({ date: validDate, context, targetNetMonthly: monthlyAmount });
-    if (additional.hasErrors || additional.needsAuthorization) return null;
+    if (additional.hasErrors || additional.needsAuthorization || additional.needsIncentiveConfirmation) return null;
     return calculatePayroll({ date: validDate, context, grossMonthly: monthlyAmount, additionalItems: additional.items });
   }, [validDate, monthlyAmount, useSectorMinimum, sectorMinimum, mode, additional]);
 
   const inverse = result?.status === "ok" && "payroll" in result ? result : null;
   const payroll = inverse?.payroll ?? (result?.status === "ok" && "grossMonthly" in result ? result : null);
+  const savedInputs = { date, frequency, minimum: useSectorMinimum ? sectorMinimum : null };
   const primaryLabel = mode === "gross" ? "Neto mensual estimado" : "Bruto mensual mínimo estimado";
   const primaryValue = payroll ? (mode === "gross" ? payroll.netMonthly : payroll.grossMonthly) : null;
 
@@ -107,6 +132,8 @@ export function SalaryCalculator({
     feedback = "Revisa el campo señalado para ver el resultado.";
   } else if (mode === "gross" && additional.needsAuthorization) {
     feedback = "Confirma la autorización escrita de la cuota sindical para estimar el líquido.";
+  } else if (mode === "gross" && additional.needsIncentiveConfirmation) {
+    feedback = "Confirma cómo figura el incentivo en la nómina para estimar el líquido.";
   } else if (useSectorMinimum && sectorMinimum === null) {
     feedback = "Ingresa el salario mínimo aplicable en las opciones avanzadas.";
   }
@@ -174,7 +201,7 @@ export function SalaryCalculator({
             }}
             error={amountError}
             helperText={mode === "gross"
-              ? "Ingresa el sueldo sin las comisiones ni las horas extra que declares por separado. Usa comas para miles y punto para centavos."
+              ? "Ingresa solo el sueldo fijo. Declara comisiones, horas extra e incentivos por separado. Usa comas para miles y punto para centavos."
               : "En pesos dominicanos. Usa comas para miles y punto para centavos."}
           />
 
@@ -219,6 +246,9 @@ export function SalaryCalculator({
           frequency={frequency}
           feedback={feedback}
           announcement={announcement === nextAnnouncement || (isPristine && announcement === "Formulario restablecido.") ? announcement : ""}
+          action={<SaveScenario data={payroll && monthlyAmount !== null ? { kind: "payroll", inputs: mode === "gross"
+            ? { ...savedInputs, mode, grossMonthly: monthlyAmount, additionalItems: additional.items }
+            : { ...savedInputs, mode, targetNetMonthly: monthlyAmount } } : null} />}
         />
       }
     />

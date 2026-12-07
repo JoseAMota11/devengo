@@ -18,7 +18,7 @@ const METHODOLOGY_PILLARS = [
     icon: Lock,
     title: "Privacidad local por defecto",
     description:
-      "Tus montos y fechas se procesan en tu navegador. No pedimos registro, no usamos cuentas y nunca enviamos salarios a servidores.",
+      "Tus montos y fechas se procesan en este navegador. El formulario es temporal y puedes conservar una simulación si decides guardarla.",
   },
   {
     icon: FileCheck2,

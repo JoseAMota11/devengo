@@ -4,6 +4,36 @@ Formato inspirado en Keep a Changelog. No inventar versiones, fechas de lanzamie
 
 ## [Unreleased]
 
+### Pulido y verificación integrada (S05)
+
+- Aumentos reúne las variaciones del bruto nominal, neto nominal y neto real en 12 meses cuando se indica inflación. El resumen conserva importes nominales, signos, ceros y porcentajes N/D.
+- La modalidad de objetivo neto destaca el sueldo bruto mensual necesario y conserva el neto alcanzado y el excedente. El selector gana espacio entre el texto y su indicador y mantiene el control nativo por teclado.
+- Dos regresiones de Chromium cubren la presentación de cambios negativos, cero y N/D, y el guardado desde dos pestañas con protección contra una limpieza desactualizada.
+- S05 quedó `READY_FOR_REVIEW` tras 212/212 unitarias y 45/45 E2E en Chromium, incluidas las 21 de G01/G02. El expediente registra cobertura, capturas y validación del propietario. [Evidencia S05](PROGRESS.md#etapa-03--s05-verificación-integrada-para-g03)
+- AGY emitió `PASS` para S05 y `PASS CON OBSERVACIONES` para G03, con 10/10 criterios de revisión aprobados. El propietario reportó satisfactorias sus comprobaciones en Edge al 200 %, Firefox y Narrador y la revisión visual. S02 añade `wcag22aa` a su auditoría axe. [Dictamen y ajustes finales](PROGRESS.md#g03--dictamen-independiente-y-ajustes-finales)
+
+### Mis simulaciones (S04)
+
+- El propietario aprobó formalmente S04 tras el dictamen final `PASS` de AGY, con REV-M1, REV-B1 y REV-B2 resueltos y cero hallazgos abiertos.
+- Guardado local explícito para nómina, proyección, ofertas y aumentos. Mis simulaciones abre y recalcula los escenarios con su fecha fiscal o horizonte, permite renombrarlos y duplicarlos, y pide confirmación para eliminarlos o limpiar la colección.
+- La colección local versionada conserva entradas y supuestos. Se señalan fallos de acceso, cuota y datos incompatibles, y la limpieza se limita a la clave propia.
+- Reabrir un escenario recupera las entradas persistidas y pide confirmación si se perderán cambios temporales. Renombrar conserva la copia abierta y el aviso de guardado se muestra mientras sus entradas coincidan con la copia guardada.
+- «Guardar simulación» se muestra en el resumen de resultados de cada herramienta como acción secundaria con marcador. El guardado conserva la confirmación explícita.
+
+### Simuladores de aumento y partidas de nómina (S02/S03)
+
+- El propietario aprobó S02 y S03 tras el dictamen focalizado `PASS` de AGY y la conciliación manual de los aumentos, el objetivo neto y el incentivo de desempeño.
+- `/simuladores/aumentos` compara sueldos mensuales con aumento en pesos, porcentaje u objetivo neto. Incluye inflación manual acumulada en 12 meses y saldo opcional después de gastos.
+- El encabezado «Inflación y gastos» indica si hay campos por corregir, incluso cuando la sección está colapsada.
+- La nómina directa de 2026 admite incentivos monetarios de desempeño pagados y confirmados como Otras remuneraciones. Mantiene las partidas ya verificadas y sus bases. La comparación de vigencias 2026/2027 queda pendiente de validación operativa.
+
+### Comparador de ofertas (S01)
+
+- El propietario aprobó formalmente S01 con 15/15 comprobaciones manuales en Edge, Firefox y Narrador de Windows. La revisión focalizada independiente de AGY emitió `PASS` tras corregir S01-REV-B1/B2. WebKit queda pendiente para release.
+- Disponible en `/simuladores/ofertas`. Compara dos sueldos fijos con fecha y horizonte compartidos, disponible mensual y anual, gastos, beneficios, modalidad y efectivo por hora. El bono neto posible tiene un escenario separado. Los meses sin cobertura y la regalía se indican como N/D. El cálculo usa el motor y la proyección ordinarios de 2026 y se ejecuta en el navegador.
+- El resumen de efectivo A/B y sus diferencias aparece antes del desglose. Los detalles opcionales se agrupan por importes y horas, con ejemplos semanales y tarjetas de altura independiente.
+- El efectivo por hora muestra `0.00` cuando el importe redondeado es cero, incluso si el cociente original era negativo. Cada oferta admite hasta 168 horas semanales combinadas de trabajo y traslado. Un error accesible asociado a ambos campos indica cuándo se excede ese límite físico.
+
 ### Cierre de auditoría G02
 
 - El 2026-12-05 el propietario aprobó formalmente N05, G02 y la Etapa 02 y aceptó las seis limitaciones residuales. N05 conserva las 5/5 verificaciones manuales del propietario. La auditoría independiente y la revisión focalizada emitieron `PASS CON OBSERVACIONES`. Los hallazgos originales M1–M3 y B1–B7 quedaron atendidos, sin hallazgos críticos, altos ni medios pendientes de corrección.

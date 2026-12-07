@@ -13,7 +13,7 @@ const horizonSchema = z.discriminatedUnion("type", [
   ) }),
 ]);
 
-const projectionInput = ordinaryPayrollInput.omit({ date: true }).extend({ horizon: horizonSchema });
+export const projectionInput = ordinaryPayrollInput.omit({ date: true }).extend({ horizon: horizonSchema });
 
 type Month =
   | { month: string; status: "covered"; payroll: PayrollEstimate }

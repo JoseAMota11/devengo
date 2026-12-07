@@ -7,6 +7,7 @@ export interface ResultPanelProps {
   title: string;
   primaryValue: string;
   primaryCaption: string;
+  action?: ReactNode;
   secondaryMetrics?: readonly { label: string; value: string }[];
   statusAnnouncement?: string;
   children: ReactNode;
@@ -19,6 +20,7 @@ export function ResultPanel({
   title,
   primaryValue,
   primaryCaption,
+  action,
   secondaryMetrics,
   statusAnnouncement,
   children,
@@ -53,6 +55,7 @@ export function ResultPanel({
             {primaryValue}
           </p>
           <p className="text-sm text-hero-muted">{primaryCaption}</p>
+          {action}
         </div>
 
         {secondaryMetrics && secondaryMetrics.length > 0 ? (
