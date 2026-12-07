@@ -4,6 +4,11 @@ Formato inspirado en Keep a Changelog. No inventar versiones, fechas de lanzamie
 
 ## [Unreleased]
 
+### Cierre de la etapa 03
+
+- El propietario aprobó formalmente S05 y G03 el 2026-12-06. S01–S05 y G03 quedan `APPROVED`. Se conservan el `PASS` independiente de S05 y el `PASS CON OBSERVACIONES` de G03, con 10/10 criterios y 8/8 comprobaciones independientes de navegador.
+- El cierre registra 212/212 unitarias, 45/45 E2E en Chromium, las validaciones manuales satisfactorias del propietario y la cobertura previamente verificada. G03-OBS-B1 quedó atendido con `wcag22aa` y S04-UX01 quedó verificado en la regresión de guardado. Continúan los límites fiscales y los pendientes de release. [Evidencia final e inventario](PROGRESS.md#etapa-03--aprobación-formal-de-s05-y-g03)
+
 ### Pulido y verificación integrada (S05)
 
 - Aumentos reúne las variaciones del bruto nominal, neto nominal y neto real en 12 meses cuando se indica inflación. El resumen conserva importes nominales, signos, ceros y porcentajes N/D.
