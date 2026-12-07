@@ -8,6 +8,7 @@ export interface AdvancedFieldsProps {
   id?: string;
   title?: string;
   subtitle?: string;
+  hasError?: boolean;
   children: ReactNode;
   defaultOpen?: boolean;
 }
@@ -16,6 +17,7 @@ export function AdvancedFields({
   id = "opciones-avanzadas",
   title = "Opciones avanzadas de nómina",
   subtitle,
+  hasError = false,
   children,
   defaultOpen = false,
 }: AdvancedFieldsProps) {
@@ -33,7 +35,9 @@ export function AdvancedFields({
       >
         <div className="min-w-0">
           <p className="text-sm font-medium text-ink">{title}</p>
-          {subtitle ? <p className="text-xs text-muted">{subtitle}</p> : null}
+          {hasError ? (
+            <p className="text-xs font-medium text-[var(--color-error)]">Revisa los campos</p>
+          ) : subtitle ? <p className="text-xs text-muted">{subtitle}</p> : null}
         </div>
         <ChevronDown
           aria-hidden="true"

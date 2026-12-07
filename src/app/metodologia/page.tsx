@@ -64,7 +64,7 @@ export default function MetodologiaPage() {
         </table>
         <ol className="list-decimal space-y-2 pl-5">
           <li>Suma el sueldo fijo y las comisiones salariales para obtener la base cotizable. Aplica cada tope y tasa. Redondea AFP y SFS por separado.</li>
-          <li>Suma al sueldo las comisiones y las horas extra liquidadas y pagadas. Resta los aportes de AFP y SFS ya redondeados para obtener la base mensual del ISR.</li>
+          <li>Suma al sueldo las comisiones, las horas extra pagadas y los incentivos de desempeño admitidos. Resta los aportes de AFP y SFS ya redondeados para obtener la base mensual del ISR.</li>
           <li>Multiplica la base mensual por 12. En el tramo aplicable, suma el monto fijo y la tasa marginal sobre el excedente del ancla. Divide el impuesto entre 12 y redondea el ISR mensual.</li>
           <li>Resta AFP, SFS, ISR y, cuando aplique, la cuota sindical autorizada del total de ingresos brutos del mes.</li>
         </ol>
@@ -110,6 +110,7 @@ export default function MetodologiaPage() {
         <ul className="list-disc space-y-2 pl-5">
           <li>Las comisiones salariales pagadas por el empleador en el mes integran las bases de AFP, SFS e ISR.</li>
           <li>Las horas extra efectivamente trabajadas, liquidadas y pagadas se suman al ingreso gravado por ISR y quedan fuera de las bases de AFP y SFS. El importe debe incluir el recargo calculado por el empleador.</li>
+          <li>El incentivo monetario de desempeño pagado en el mes y declarado en Otras remuneraciones se suma al ingreso gravado por ISR. Las bases de AFP y SFS quedan igual. Si el pago forma parte del sueldo o de una comisión, aplica el tratamiento de esa partida.</li>
           <li>La cuota sindical autorizada por escrito se resta del líquido después de los aportes e ISR. Si supera ese líquido, el cálculo devuelve un error.</li>
         </ul>
         <p>Los pagos fijos que encubren sueldo ordinario no califican para la exclusión de AFP y SFS. La <a className="font-medium text-brand-soft-ink underline underline-offset-4" href={payrollSources.S21.url}>Resolución CNSS 390-01</a> confirmó un ajuste de la TSS en un caso de pagos que el empleador no pudo acreditar como horas extra efectivas.</p>
@@ -139,7 +140,11 @@ export default function MetodologiaPage() {
 
       <section aria-labelledby="privacidad" className="space-y-3">
         <h2 id="privacidad" className="text-xl font-semibold">Privacidad</h2>
-        <p>Los cálculos se hacen en el navegador. Los salarios, fechas, partidas y escenarios quedan en el formulario y se borran al recargar.</p>
+        <p>Los cálculos se hacen en el navegador. Las entradas del formulario son temporales y se borran al recargar. Si eliges guardar una simulación, se conservan en este navegador las entradas y los supuestos para volver a calcularla.</p>
+        <p>Las simulaciones guardadas no se sincronizan y pueden ser accesibles para quien use el mismo perfil. Puedes borrarlas desde Mis simulaciones.</p>
+        <Link href="/mis-simulaciones" className="mr-4 inline-flex min-h-11 items-center font-medium text-brand-soft-ink underline underline-offset-4">
+          Mis simulaciones
+        </Link>
         <Link href="/calculadoras" className="inline-flex min-h-11 items-center font-medium text-brand-soft-ink underline underline-offset-4">
           Ver calculadoras y herramientas
         </Link>

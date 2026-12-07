@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BreakdownSegments } from "./BreakdownBar";
 import { cn } from "@/lib/cn";
 import { CalculatorLayout } from "./CalculatorLayout";
@@ -9,10 +9,13 @@ import { MoneyInput } from "./MoneyInput";
 import { ResultPanel } from "./ResultPanel";
 import { SectorMinimumFields } from "./SectorMinimumFields";
 import { SourceNote } from "./SourceNote";
+import { SaveScenario } from "@/components/scenarios/SaveScenario";
+import { draftMoney, useRecoveredDraft } from "@/components/scenarios/useRecoveredDraft";
 import { buildSalaryContext, canonicalSalaryAmount } from "./salary-form";
 import { projectOrdinaryPayroll, type PayrollProjection } from "@/domain/payroll/project-payroll";
 import { payrollSources } from "@/domain/regulations/payroll-sources";
 import { formatDopPreview } from "@/lib/format/money";
+import type { ScenarioData } from "@/lib/storage/scenario-schema";
 
 const monthFormatter = new Intl.DateTimeFormat("es-DO", {
   month: "long", year: "numeric", timeZone: "UTC",
@@ -39,12 +42,16 @@ function dop(amount: string) {
   return formatDopPreview(Number(amount));
 }
 
-export function SalaryProjection() {
-  const [salary, setSalary] = useState("");
-  const [rolling, setRolling] = useState(false);
-  const [startMonth, setStartMonth] = useState("2026-01");
-  const [useMinimum, setUseMinimum] = useState(false);
-  const [minimum, setMinimum] = useState("");
+type SavedProjection = Extract<ScenarioData, { kind: "projection" }>["inputs"];
+
+export function SalaryProjection({ initial, onDirtyChange }: { initial?: SavedProjection; onDirtyChange?: (dirty: boolean) => void }) {
+  const year = initial?.horizon.type === "calendar-year" ? initial.horizon.year : 2026;
+  const [salary, setSalary] = useState(initial?.grossMonthly ?? "");
+  const [rolling, setRolling] = useState(initial?.horizon.type === "rolling-12-months");
+  const [startMonth, setStartMonth] = useState(initial?.horizon.type === "rolling-12-months" ? initial.horizon.startMonth : "2026-01");
+  const [useMinimum, setUseMinimum] = useState(Boolean(initial?.minimum));
+  const [minimum, setMinimum] = useState(initial?.minimum ?? "");
+  useRecoveredDraft(onDirtyChange, () => [draftMoney(salary), rolling, startMonth, useMinimum, draftMoney(minimum)]);
 
   const monthlySalary = canonicalSalaryAmount(salary);
   const sectorMinimum = canonicalSalaryAmount(minimum);
@@ -56,9 +63,9 @@ export function SalaryProjection() {
     return projectOrdinaryPayroll({
       grossMonthly: monthlySalary.value,
       context,
-      horizon: rolling ? { type: "rolling-12-months", startMonth } : { type: "calendar-year", year: 2026 },
+      horizon: rolling ? { type: "rolling-12-months", startMonth } : { type: "calendar-year", year },
     });
-  }, [monthlySalary.value, rolling, sectorMinimum.value, startMonth, useMinimum]);
+  }, [monthlySalary.value, rolling, sectorMinimum.value, startMonth, useMinimum, year]);
 
   const displayedMonth = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(startMonth) ? monthLabel(startMonth) : null;
   const coveredProjection = projection && "months" in projection ? projection : null;
@@ -80,7 +87,7 @@ export function SalaryProjection() {
         <select id="proyeccion-horizonte" value={rolling ? "rolling" : "calendar"}
           onChange={(event) => setRolling(event.target.value === "rolling")}
           className="min-h-11 w-full rounded-xl border border-control-line bg-surface px-3 text-sm text-ink">
-          <option value="calendar">Año calendario 2026</option>
+          <option value="calendar">Año calendario {year}</option>
           <option value="rolling">12 meses desde un mes elegido</option>
         </select>
       </div>
@@ -117,21 +124,26 @@ export function SalaryProjection() {
   return (
     <div className="space-y-6 lg:space-y-8">
       <CalculatorLayout form={form} result={
-        coveredProjection ? <ProjectionResult projection={coveredProjection} totals={totals} /> : (
-          <ResultPanel title="Neto ordinario anual" badgeLabel="Estimación · 2026" primaryValue="RD$ —"
-            primaryCaption={exclusions}>
-            <EmptyState title={projection ? "Resultado no disponible" : "Proyección pendiente"} description={feedback} />
-          </ResultPanel>
-        )
+        <ProjectionResult projection={coveredProjection} totals={totals}
+          emptyState={<EmptyState title={projection ? "Resultado no disponible" : "Proyección pendiente"} description={feedback} />}
+          action={<SaveScenario data={totals && monthlySalary.value !== null ? { kind: "projection", inputs: {
+            grossMonthly: monthlySalary.value, minimum: useMinimum ? sectorMinimum.value : null,
+            horizon: rolling ? { type: "rolling-12-months", startMonth } : { type: "calendar-year", year },
+          } } : null} />} />
       } />
       {coveredProjection ? <ProjectionTable projection={coveredProjection} totals={totals} /> : null}
     </div>
   );
 }
 
-function ProjectionResult({ projection, totals }: { projection: PayrollProjection; totals: ProjectionTotals | null }) {
+function ProjectionResult({ projection, totals, emptyState, action }: {
+  projection: PayrollProjection | null;
+  totals: ProjectionTotals | null;
+  emptyState: ReactNode;
+  action: ReactNode;
+}) {
   const [announcement, setAnnouncement] = useState("");
-  const complete = projection.status === "complete";
+  const complete = projection?.status === "complete";
   const metrics = totals ? [
     { label: "Bruto acumulado", value: dop(totals.gross) },
     { label: "AFP acumulada", value: dop(totals.afp) },
@@ -140,10 +152,11 @@ function ProjectionResult({ projection, totals }: { projection: PayrollProjectio
     { label: "Deducciones acumuladas", value: dop(totals.deductions) },
     ...(complete ? [{ label: "Promedio semanal del horizonte", value: dop(projection.averageWeeklyNet) }] : []),
   ] : undefined;
-  const range = `${monthLabel(projection.horizon.from)} a ${monthLabel(projection.horizon.through)}`;
-  const caption = `${range} · ${projection.coveredMonths.length} de 12 meses cubiertos.`;
-  const title = complete ? "Neto ordinario anual" : "Subtotal neto de meses cubiertos";
-  const nextAnnouncement = totals ? `${title}: ${dop(totals.net)}. ${caption}` : caption;
+  const caption = projection
+    ? `${monthLabel(projection.horizon.from)} a ${monthLabel(projection.horizon.through)} · ${projection.coveredMonths.length} de 12 meses cubiertos.`
+    : exclusions;
+  const title = !projection || complete ? "Neto ordinario anual" : "Subtotal neto de meses cubiertos";
+  const nextAnnouncement = totals ? `${title}: ${dop(totals.net)}. ${caption}` : projection ? caption : "";
   useEffect(() => {
     const timeout = window.setTimeout(() => setAnnouncement(nextAnnouncement), 450);
     return () => window.clearTimeout(timeout);
@@ -152,12 +165,13 @@ function ProjectionResult({ projection, totals }: { projection: PayrollProjectio
   return (
     <ResultPanel
       title={title}
-      badgeLabel={complete ? "Horizonte completo" : projection.status === "partial" ? "Cobertura parcial" : "Sin cobertura"}
+      badgeLabel={!projection ? "Estimación · 2026" : complete ? "Horizonte completo" : projection.status === "partial" ? "Cobertura parcial" : "Sin cobertura"}
       primaryValue={totals ? dop(totals.net) : "RD$ —"}
       primaryCaption={caption}
       secondaryMetrics={metrics}
       statusAnnouncement={announcement === nextAnnouncement ? announcement : ""}
-      footer={(
+      action={action}
+      footer={projection ? (
         <SourceNote title="Metodología y fuentes" summary="Vigencias, redondeo y equivalentes semanales.">
           <p>Se calcula cada mes con la vigencia aplicable y se suman los importes estimados. El resultado refleja flujos mensuales y no corresponde a una declaración anual.</p>
           <p>El sueldo fijo es la base cotizable antes del tope de cada aporte. Se redondean AFP, SFS e ISR al centavo por mes.</p>
@@ -174,9 +188,9 @@ function ProjectionResult({ projection, totals }: { projection: PayrollProjectio
             </ul>
           ) : null}
         </SourceNote>
-      )}
+      ) : undefined}
     >
-      <div className="space-y-3 text-xs leading-relaxed text-hero-muted">
+      {projection ? <div className="space-y-3 text-xs leading-relaxed text-hero-muted">
         {totals ? (
           <div className="space-y-2">
             <BreakdownSegments items={distribution.map(({ id }) => ({
@@ -202,7 +216,7 @@ function ProjectionResult({ projection, totals }: { projection: PayrollProjectio
         <p>{projection.context.estimateMode === "standard" ? "Mínimo sectorial sin verificar."
           : `Mínimo sectorial declarado por ti: ${dop(projection.context.sectorMinimumMonthly)}. Devengo usa ese importe como referencia.`}</p>
         {projection.warnings.includes("synthetic-zero") ? <p>El cero es un caso matemático de referencia.</p> : null}
-      </div>
+      </div> : emptyState}
     </ResultPanel>
   );
 }

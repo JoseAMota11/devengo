@@ -1,17 +1,17 @@
 # PROGRESS — Registro vivo
 
-Fecha inicial: 2026-12-05. Última actualización: 2026-12-05. Etapa 01 aprobada e integrada en main mediante PR #1 (merge 396e1d3), con 2/2 checks de GitHub Actions exitosos. El propietario aprobó formalmente N05, G02 y la Etapa 02 el 2026-12-05. N01 y N02 están cerrados. N03 y N04 cuentan con aprobación del propietario.
+Fecha inicial: 2026-12-05. Última actualización: 2026-12-06. Etapa 01 aprobada e integrada en main mediante PR #1 (merge 396e1d3), con 2/2 checks de GitHub Actions exitosos. El propietario aprobó formalmente N05, G02 y la Etapa 02 el 2026-12-05. N01 y N02 están cerrados. N03 y N04 cuentan con aprobación del propietario.
 
 | Etapa | Estado | Evidencia | Aprobación propietario |
 |---|---|---|---|
 | 01 | APPROVED | B01–B04 + 17/17 hallazgos resueltos + revisión diferencial final Claude Code (`PASS CON OBSERVACIONES`, recomienda aprobar `G01`: 23/23 unitarias, 6/6 E2E, `npm ci`, lint, typecheck, build, `npm audit` 0 vulnerabilidades) + `G01-R18` mitigado por validación manual en Edge + cierre `O1`, `O3`, `O5` | Aprobado — 2026-12-05 |
 | 02 | APPROVED | N01 y N02 cerrados. N03 a N05 `APPROVED`. G02 `APPROVED` tras auditoría independiente y revisión focalizada con `PASS CON OBSERVACIONES`. [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md) | Aprobación explícita del propietario — 2026-12-05 |
-| 03 | TODO | — | pendiente |
+| 03 | READY_FOR_REVIEW | S01–S04 `APPROVED`. Revisión independiente de AGY con S05 `PASS` y G03 `PASS CON OBSERVACIONES`, 10/10 criterios aprobados. | S01–S04 aprobados por el propietario. G03 pendiente de su decisión. |
 | 04 | TODO | — | pendiente |
 | 05 | TODO | — | pendiente |
 
 ## Etapa activa
-Etapa 02 (`feat/02-payroll`, base `396e1d3`) y G02 `APPROVED` por el propietario el 2026-12-05. Cierre documental de la etapa. Etapa 03 `TODO`.
+Etapa 03 (`feat/03-simulators`, base `3e62fab`). S01–S04 `APPROVED` por el propietario. G02 `APPROVED` por el propietario el 2026-12-05. S05 `READY_FOR_REVIEW` con dictamen independiente `PASS`. G03 pendiente de decisión del propietario.
 
 ## Registro por tarea (añadir entradas, no borrar historial)
 - Fecha / etapa / ID: 2026-12-05 / Etapa 01 / B01
@@ -426,3 +426,273 @@ La auditoría independiente y la revisión focalizada de Claude Code emitieron `
 - **O1 cerrado.** La tabla histórica volvió al checkpoint N05 y quedó rotulada con su alcance.
 - **O2 documentado, seguimiento abierto.** La prensa reportó que TC-01-2026-0010 quedó en estado de fallo el 17 de junio de 2026. El Tribunal Constitucional confirmó que se reservó el fallo. Al corte no se localizó una sentencia definitiva publicada. [Fuentes del expediente](docs/PAYROLL_G02_EVIDENCE.md#o2--seguimiento-de-tc-01-2026-0010)
 - **Cierre documental.** `PROGRESS.md`, `CHANGELOG.md`, `README.md` y `docs/PAYROLL_G02_EVIDENCE.md`. Se conservan los resultados previos de pruebas y los avisos informativos de Vite y Node. Commit consolidado sugerido `feat: add verified payroll calculations`.
+
+## Etapa 03 — checkpoint S01
+
+- **2026-12-06 · S01 `READY_FOR_REVIEW`.** `feat/03-simulators`, base `3e62fab`, árbol limpio al iniciar. G02 aprobado según el cierre formal de Etapa 02. G03 y S02–S05 quedan pendientes.
+- **Alcance.** F06 en `/simuladores/ofertas`, accesible desde el catálogo. Fecha y horizonte compartidos, motor directo por fecha, proyección ordinaria por mes y cifras en DOP. Disponible después de gastos, beneficios en especie por separado, diferencias B − A, efectivo por hora con traslado opcional y escenario de bono neto de un solo pago. El estándar de nómina 2026 conserva sus bases y vigencias y mantiene el mínimo sectorial sin verificar. Una fecha de 2027 queda fuera de cobertura. Un horizonte parcial presenta solo el subtotal cubierto y deja el total y el escenario con bono como N/D. La regalía queda N/D.
+- **Fuentes y referencia.** Se reutilizan las reglas y fuentes aprobadas de G02. Los pagos monetarios adicionales se admiten como netos declarados con tratamiento ya confirmado. La composición se cotejó independientemente con `decimal` de Python a tolerancia RD$0.00, sobre ORD-02/04/05 y PROY-01/02. Disponible sintético de A/B de RD$44,191.00 / RD$364,624.72 al mes y RD$530,292.00 / RD$4,376,516.12 en el año. [Cálculo y fixture S01](docs/CALCULATION_SPEC.md#s01--comparación-de-ofertas-en-2026) · [Fuentes de nómina](docs/PAYROLL_N01_EVIDENCE.md)
+- **Archivos nuevos.** `src/app/simuladores/ofertas/page.tsx`, `src/components/simulators/OfferSimulator.tsx`, `src/components/simulators/OfferResults.tsx`, `src/domain/simulations/compare-offers.ts`, `tests/unit/offer-comparison.test.ts` y `tests/e2e/offer-comparison.spec.ts`.
+- **Archivos modificados.** `src/lib/navigation.ts`, `tests/e2e/payroll-n04.spec.ts` (expectativa de navegación que dependía de un catálogo con una sola herramienta), `docs/CALCULATION_SPEC.md`, `PROGRESS.md` y `CHANGELOG.md`.
+
+### Verificación de S01
+
+Node 26.13.0, npm 11.20.0 y Chromium local, sobre build de producción.
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint` | Exit 0 |
+| `npm run typecheck` | Exit 0 |
+| `npm run test` | 154/154, incluidas 20 de S01 |
+| `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text` | 154/154 con cobertura del dominio |
+| `npm run build` | Exit 0. `/simuladores/ofertas` prerenderizada. Los primeros intentos devolvieron `Operation not permitted` al abrir el puerto interno de Turbopack. Se preservó el directorio de build previo y se compiló con caché limpia y permiso local. |
+| `npm run test:e2e -- tests/e2e/offer-comparison.spec.ts tests/e2e/payroll-n04.spec.ts tests/e2e/foundation.spec.ts --grep 'S01\|simulators navigation\|home and catalog' --workers=2` | 8/8, seis de S01 y dos regresiones focalizadas de catálogo y navegación. |
+| `git diff --check` | Exit 0 |
+
+| Cobertura | Sentencias | Ramas | Funciones | Líneas |
+|---|---:|---:|---:|---:|
+| Dominio | 99.25 % (268/270) | 97.08 % (133/137) | 100 % (63/63) | 100 % (232/232) |
+| Comparador S01 | 95.34 % (41/43) | 93.33 % (28/30) | 100 % (7/7) | 100 % (35/35) |
+
+Los avisos de Vite sobre configuración ESM y de Node sobre color de consola siguen siendo informativos.
+
+- **Privacidad.** Chromium inspeccionó método, URL, origen y cuerpo de las solicitudes observadas. Los datos de prueba quedaron fuera de las solicitudes y URL, con localStorage, sessionStorage, IndexedDB y cookies vacíos. El comparador funcionó tras la carga con red desconectada y escrituras de Storage bloqueadas. Recargar limpió la simulación.
+- **Validación visual y de interacción agrupada.** Cuatro combinaciones de tema/tamaño (375×812 y 1440×900). Se inspeccionaron las capturas en móvil y escritorio, se comprobó teclado y foco, estado vacío, corrección de campo inválido, restablecimiento, reduced motion, tablas completas a 375 px para el fixture y ausencia de desbordamiento de página a 320/768 px con importes grandes. A 320 px la tabla se pudo desplazar con flechas. Axe reportó cero hallazgos graves o críticos en las cuatro combinaciones y la consola quedó sin errores en esas pruebas. Capturas en `test-results/s01-screenshots/ofertas-{light,dark}-{375,1440}.png` (artefactos locales ignorados por Git).
+
+### S01-O1 — Ramas sin cubrir
+
+La ejecución focalizada de `npm run test:coverage -- tests/unit/offer-comparison.test.ts --coverage.include=src/domain/simulations/compare-offers.ts --coverage.reporter=text --coverage.reporter=json` pasó las 20 pruebas de S01 y reprodujo la cobertura del comparador de la tabla anterior. El informe JSON de V8 identificó dos salidas sin ejecutar.
+
+| Salida | Alcanzabilidad con el contrato actual | Riesgo |
+|---|---|---|
+| [`invalid` o `unsupported` de la proyección](src/domain/simulations/compare-offers.ts#L68) | Inalcanzable después de un cálculo mensual válido. Bruto y contexto son los mismos, el horizonte se deriva de una fecha de 2026 y el sueldo se evalúa sin partidas adicionales. El mínimo declarado es el mismo durante la proyección. Los meses sin reglas se tratan como meses sin cobertura en la proyección. | Si cambian los contratos o aparecen restricciones por mes, podría interrumpirse una comparación. La salida devuelve el error y evita presentar importes parciales como completos. |
+| [`uncovered` de la proyección](src/domain/simulations/compare-offers.ts#L69) | Inalcanzable con las vigencias actuales. Ambos horizontes contienen el mes de la fecha validada. La cobertura y sus cambios empiezan el día 1, que es la fecha que consulta la proyección. Como mínimo, ese mes aporta al subtotal. | Una futura cobertura que empiece a mitad de mes podría admitir la fecha elegida y dejar un horizonte sin meses calculables. La salida devuelve «fuera de cobertura» sin cifras. |
+
+Las dos salidas se conservan como defensas de integración. Los casos alcanzables de entrada inválida, mes sin cobertura, contexto no admitido y proyección parcial ya tienen pruebas. No se añadieron casos simulados para las ramas defensivas.
+
+### S01-O2 — Inventario E2E
+
+El **8/8 de Chromium** fue una ejecución focalizada de los seis E2E de S01 y dos regresiones previas de catálogo y navegación. Playwright `--list`, con la configuración y archivos de la base `3e62fab` en una copia temporal y luego en el árbol actual, confirmó lo siguiente por proyecto, archivo y título completo.
+
+| Archivo | Base G02 | Actual |
+|---|---:|---:|
+| `foundation.spec.ts` | 6 | 6 |
+| `payroll.spec.ts` | 4 | 4 |
+| `payroll-n04.spec.ts` | 7 | 7 |
+| `payroll-n05.spec.ts` | 4 | 4 |
+| `offer-comparison.spec.ts` | — | 6 |
+| **Total Chromium** | **21** | **27** |
+
+Se conservan los 21 casos de G02. El caso de navegación de N04 mantiene su título y comprueba que la proyección sigue disponible en el catálogo ampliado. Esa regresión pasó en el 8/8. `--list` solo recopiló las pruebas, por lo que 27 es el inventario actual.
+
+### Checklist manual agrupado para el propietario
+
+Usar `/simuladores/ofertas` y los datos del [fixture sintético S01](docs/CALCULATION_SPEC.md#fixtures-sintéticos-de-s01). Este checklist queda pendiente de revisión del propietario.
+
+- [ ] **Cálculo y vigencias.** Cargar S01-BASE. Verificar disponibilidad mensual A/B de RD$44,191.00 / RD$364,624.72 y diferencia anual de RD$3,846,224.12. Cambiar solo el beneficio en especie de A y verificar que cambia su fila y el disponible conserva el mismo importe. Subir el bono de A de RD$8,000 a RD$9,000 y comprobar que el efectivo con bono de A aumenta a RD$539,292.00. Restaurar S01-BASE, correr S01-VIGENCIA y S01-PARCIAL y verificar 1 de 12 meses cubiertos y total de 12 meses N/D. Probar S01-FUERA y comprobar que desaparecen las cifras.
+- [ ] **Entradas, teclado y presentación.** Repetir S01-CERO y S01-NEGATIVO y verificar el porcentaje N/D y los cocientes esperados. Con S01-INVÁLIDO en horas, usar Tab para recorrer los controles y Enter para abrir los campos opcionales y restablecer. Confirmar que el error está asociado a su campo, corregir con `40.5` y comprobar que vuelven los resultados. Revisar ambas columnas a 375 px en claro y oscuro, y probar el desplazamiento de la tabla con flechas a 320 px con sueldos de RD$100,000,000 y RD$99,999,999.99. Completar el recorrido con zoom nativo al 200 %, lector de pantalla, Firefox y WebKit.
+- [ ] **Privacidad y restablecimiento.** En una ventana privada, abrir Red y Almacenamiento de DevTools. Ingresar fecha `2026-04-17`, sueldos `73912.34` / `84523.45` y gasto A `9674.56`. Verificar que no aparecen en URL, solicitudes o almacenamiento. Desconectar la red tras cargar, ingresar un bono de A de `18765.43` y verificar que aparece el importe en el escenario. Reconectar y recargar. El comparador vuelve al estado pendiente con ambos sueldos vacíos.
+- [ ] **Dictamen.** Solicitar la revisión independiente de solo lectura y registrar la decisión del propietario. S01 sigue `READY_FOR_REVIEW`. Commit sugerido `feat: add job offer comparison simulator`.
+
+### S01 — Refinamientos UX01–UX05
+
+**2026-12-06 · `READY_FOR_REVIEW`.** Rama `feat/03-simulators`, base `3e62fab`.
+
+| ID | Resultado |
+|---|---|
+| UX01 | Un desplegable por oferta agrupa beneficios, gastos y bono por un lado y horas por el otro. Ayudas más cortas y aviso si un campo opcional requiere corrección. |
+| UX02/03 | Resumen de efectivo A/B y diferencias B − A antes de las tablas. Muestra ceros, saldos y diferencias negativos, porcentaje N/D cuando A no es positiva, y subtotal explícito cuando faltan meses. Con cobertura parcial, el total y la diferencia anual quedan N/D. |
+| UX04 | Las horas de trabajo y traslado tienen ejemplos de 40 y 5, respectivamente, y ayudas vinculadas al control. Se explica cómo sumar ida y vuelta en días presenciales. |
+| UX05 | Las dos tarjetas conservan su altura natural. Chromium midió la altura de la tarjeta cerrada antes y después de abrir su vecina, en ambos sentidos y temas. |
+
+- **Archivos de la ronda.** `src/components/simulators/OfferSimulator.tsx`, `src/components/simulators/OfferResults.tsx`, `tests/e2e/offer-comparison.spec.ts`, `PROGRESS.md` y `CHANGELOG.md`. La huella SHA-256 de `compare-offers.ts` coincidió antes y después. El motor fiscal, las reglas, `Header.tsx`, `ToolCard.tsx` y `globals.css` coincidieron con la base. Las superficies sólidas y el recorte horizontal global de G01-R18 se conservan.
+- **Checks.** Con Node 26.13.0 y npm 11.20.0, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` y `git diff --check` terminaron con exit 0. Vitest pasó 154/154. `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text` reprodujo para el dominio 99.25 % de sentencias, 97.08 % de ramas, 100 % de funciones y 100 % de líneas. La cobertura de S01 conserva los cuatro valores de S01-O1.
+- **Regresiones focalizadas.** Chromium pasó 11/11 sobre el build de producción. Se ejecutaron los seis E2E de S01 (incluida privacidad) y cinco regresiones de catálogo, navegación, temas y movimiento reducido. Selección reproducible con `npm run test:e2e -- tests/e2e/offer-comparison.spec.ts tests/e2e/payroll-n04.spec.ts tests/e2e/foundation.spec.ts --grep 'S01|simulators navigation|home and catalog|theme toggle|honors prefers-reduced-motion|mobile navigation drawer' --workers=2`.
+- **Validación visual agrupada.** Capturas en claro y oscuro a 375×812 y 1440×900, más detalle abierto en escritorio y caso parcial en móvil oscuro. Se verificaron foco, ayudas accesibles, desplazamiento interno con teclado y ausencia de desbordamiento de página a 320/768 px con importes grandes. La primera pasada de axe detectó contraste 4.43:1 en las diferencias del tema claro. Se aplicó el token de texto del sistema y la pasada final tuvo cero hallazgos graves o críticos en las cuatro combinaciones y con el detalle abierto en ambos temas. Sin errores de consola en los casos visuales probados.
+- **Capturas locales.** `test-results/s01-ux-screenshots/ofertas-{light,dark}-{375,1440}.png`, `ofertas-detalles-light-1440.png` y `ofertas-parcial-dark-375.png`.
+- **Pendientes del propietario.** Revisar las capturas con el checklist agrupado. Quedan pendientes la revisión independiente y las comprobaciones con zoom nativo al 200 % en Edge, lector de pantalla, Firefox y WebKit. G03 queda pendiente. Commit sugerido `feat: refine offer comparison experience`.
+
+### S01 — Revisión independiente de AGY y correcciones B1/B2
+
+**2026-12-06 · S01 `READY_FOR_REVIEW`.** El propietario comunicó el dictamen independiente de AGY **`PASS CON OBSERVACIONES`**, con dos hallazgos de severidad baja. El detalle de comandos, conteos y demás resultados de la revisión original queda pendiente de adjuntar. Los resultados de verificación que siguen corresponden a esta ronda de correcciones.
+
+| Hallazgo de AGY | Corrección y evidencia de la ronda |
+|---|---|
+| **S01-REV-B1** · El efectivo por hora podía conservar un cero negativo tras el redondeo. | Se cuantiza al centavo y se devuelve `0.00` si el resultado es cero. Se conserva el signo de los negativos distintos de cero. Cinco pruebas cubren el cero exacto, los importes cercanos al cero y los empates de medio centavo, con y sin traslado. Chromium verificó `0.00` y `-0.01` en las dos filas. |
+| **S01-REV-B2** · Las horas de trabajo y traslado podían sumar más de las horas que tiene una semana. | El dominio y el formulario aplican el límite físico de 168 h por oferta con aritmética decimal. Cinco pruebas cubren 167.99, 168.00, 168.01 y el límite con una entrada omitida. Chromium comprobó un único mensaje asociado a ambos campos con `aria-describedby` y `aria-invalid`, y la recuperación del cálculo al corregir cualquiera de las horas. |
+
+- **Checks de la ronda.** Con Node 26.13.0 y npm 11.20.0 pasaron `npm run lint`, `npm run typecheck`, `npm run test` (164/164, 30 de S01), `npm run build` y `git diff --check`. `npm run test -- tests/unit/offer-comparison.test.ts` pasó 30/30. `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text` reportó para S01 95.91 % de sentencias, 95.00 % de ramas, 100 % de funciones y 100 % de líneas. Permanecen las dos salidas defensivas descritas en S01-O1.
+- **Regresiones.** `npm run test:e2e -- tests/e2e/offer-comparison.spec.ts tests/e2e/payroll-n04.spec.ts tests/e2e/foundation.spec.ts --grep 'S01|simulators navigation|home and catalog' --workers=2` pasó 9/9 en Chromium sobre el build de producción, siete casos de S01 y dos regresiones focalizadas de catálogo y navegación. El motor fiscal, las reglas, el módulo de ISR y la utilidad monetaria compartida coinciden con la base `3e62fab`.
+- **Archivos de la ronda.** `src/domain/simulations/compare-offers.ts`, `src/components/simulators/OfferSimulator.tsx`, `tests/unit/offer-comparison.test.ts`, `tests/e2e/offer-comparison.spec.ts`, `docs/CALCULATION_SPEC.md`, `CHANGELOG.md` y `PROGRESS.md`. [Fixtures de frontera](docs/CALCULATION_SPEC.md#fixtures-sintéticos-de-s01)
+- **Pendientes del propietario.** Verificar las dos correcciones con los fixtures de frontera y registrar el dictamen focalizado y la decisión. Quedan pendientes las comprobaciones manuales de zoom nativo al 200 % en Edge, lector de pantalla, Firefox y WebKit registradas en la ronda UX. G03 queda pendiente. Commit sugerido `fix: normalize hourly cash and validate weekly hours`.
+
+### S01 — Aprobación formal del propietario
+
+- **Revisión independiente inicial de AGY.** `PASS CON OBSERVACIONES`, 0 críticos, 0 altos, 0 medios y 2 bajos. Vitest 154/154, Chromium focalizado 11/11 y checklist independiente de navegador 13/13. UX01–UX05 y S01-O1/O2 verificadas. Privacidad, cálculos independientes e integridad fiscal confirmados.
+- **Correcciones y dictamen focalizado.** S01-REV-B1 y S01-REV-B2 resueltos. Codex comprobó Vitest 164/164 y Chromium focalizado 9/9. AGY emitió `PASS` con 30/30 unitarias focalizadas y 1/1 E2E focalizada. Cobertura del comparador 95.91 % sentencias, 95 % ramas, 100 % funciones y 100 % líneas. Guardas defensivas conservadas y motor fiscal intacto respecto a `3e62fab` al cierre de S01. Cero hallazgos abiertos.
+- **Validación del propietario.** Edge con zoom nativo al 200 % 4/4, Firefox 4/4 y Narrador de Windows 7/7. Total 15/15 PASS, sin observaciones adicionales. La evidencia cubre los escenarios probados de S01. WebKit queda pendiente para release.
+- **Decisión.** S01 `APPROVED` por el propietario. Procede únicamente S02 y S03 del bloque B. S04, S05 y G03 quedan pendientes.
+
+## Etapa 03 — Bloque B, S02 y S03
+
+**2026-12-06 · S02 y S03 `READY_FOR_REVIEW`.** Rama `feat/03-simulators`, base `3e62fab`. Empezó con los cambios de S01 aprobados en el árbol de trabajo.
+
+- **S02 · F07/F08.** `/simuladores/aumentos` reúne la comparación de sueldo bruto mensual actual, aumento en pesos o porcentaje y objetivo neto por F02. Muestra los cambios de bruto/neto, las deducciones y su variación marginal. La inflación acumulada manual tiene horizonte explícito de 12 meses y se aplica con vigencia fiscal compartida. Los gastos opcionales se restan una vez de cada neto, en pesos nominales. Hay N/D para porcentaje con base cero y tasa marginal con diferencia bruta cero. [Especificación y fixtures](docs/CALCULATION_SPEC.md#s02--aumento-objetivo-neto-e-inflación-manual)
+- **S03 · F05 avanzado.** `/calculadoras/salario` habilita el incentivo monetario de desempeño pagado y confirmado como Otras remuneraciones. Reutiliza la clasificación existente de ingresos gravados. Se aplica solo en el cálculo directo de 2026 con sueldo ordinario positivo. Las comisiones y horas extra admitidas conservan sus bases y el recargo laboral sigue fuera del alcance. El inverso, la proyección y S01 conservan su contrato. La comparación 2026/2027 queda N/D hasta validar el paquete combinado. [Evidencia TSS y DGII](docs/PAYROLL_N01_EVIDENCE.md#s03--incentivo-monetario-identificado) · [Especificación y fixtures](docs/CALCULATION_SPEC.md#s03--incentivo-monetario-de-desempeño-en-la-nómina-directa)
+- **Archivos nuevos.** `src/app/simuladores/aumentos/page.tsx`, `src/components/simulators/RaiseSimulator.tsx`, `src/domain/simulations/compare-raise.ts`, `tests/unit/raise-comparison.test.ts`, `tests/unit/payroll-s03.test.ts` y `tests/e2e/simulators-block-b.spec.ts`.
+- **Archivos modificados.** `src/lib/navigation.ts`, `src/app/metodologia/page.tsx`, `src/components/calculators/AdditionalPayrollFields.tsx`, `src/components/calculators/SalaryCalculator.tsx`, `src/domain/payroll/contracts.ts`, `src/domain/regulations/payroll-additional-rules.ts`, `tests/e2e/payroll-n04.spec.ts`, `docs/CALCULATION_SPEC.md`, `docs/PAYROLL_N01_EVIDENCE.md`, `PROGRESS.md` y `CHANGELOG.md`. Los algoritmos directo e inverso, el selector de vigencias, la proyección, los parámetros fiscales y las dependencias coinciden con la base. S03 amplía el contrato y el registro de partidas.
+
+### Evidencia del bloque B
+
+- **Node 26.13.0 y npm 11.20.0.** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` y `git diff --check` pasaron. Vitest 189/189, con 25 casos nuevos (16 de S02 y 9 de S03). Se cotejaron los importes con `decimal` de Python. La primera ejecución detectó una expectativa aritmética transcrita incorrectamente para −99.99 % de inflación. El primer build también detectó la forma de declarar un conjunto parametrizado; se corrigieron ambos casos y las corridas finales pasaron.
+- **Cobertura del dominio.** `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text` pasó 189/189. 99.34 % de sentencias (304/306), 97.79 % de ramas (177/181), 100 % de funciones (70/70) y 100 % de líneas (264/264). El dominio de nómina conserva 98 % de ramas y 100 % en las otras tres métricas.
+- **Chromium focalizado 7/7.** Cuatro E2E del bloque B y tres regresiones de navegación, partidas existentes y S01. Comando `npm run test:e2e -- tests/e2e/simulators-block-b.spec.ts tests/e2e/payroll-n04.spec.ts tests/e2e/offer-comparison.spec.ts --grep 'S02|S03|simulators navigation|additional items|S01 concilia' --workers=2`. Se verificó que los datos observados no aparecen en URL, solicitudes ni almacenamiento y que S02 se limpia al recargar. En S02, axe sin hallazgos críticos o graves en claro/oscuro a 375 y 1440 px y sin desbordamiento de página a 320 px. Verificados teclado, foco y errores de entrada relevantes.
+- **Capturas.** `test-results/block-b-screenshots/aumentos-{light,dark}-{375,1440}.png` y `test-results/block-b-screenshots/nomina-incentivo-1440.png`. Son artefactos locales ignorados por Git.
+
+### Checklist del propietario y límites
+
+- [ ] Contrastar S02 con su fixture. Cargar fecha 2026-02-01, bruto RD$50,000, 10 % de aumento, inflación manual 5 % y gastos RD$48,000. Verificar neto propuesto RD$49,189.83, cambio real 3.67 % y saldos −RD$2,809.00 / RD$1,189.83. Cambiar a objetivo RD$45,191.00 y verificar bruto mínimo RD$50,000.00. Probar inflación −100 % y fecha de 2027 para verificar el bloqueo.
+- [ ] Contrastar S03 por partida y con la combinación del fixture. Verificar que el resultado se suspende antes de confirmar la clasificación, que el neto combinado de febrero es RD$68,757.56 y que 2027 sigue fuera de cobertura. Revisar la trazabilidad en metodología.
+- [ ] Revisar independientemente ambos IDs y registrar el dictamen. Validaciones manuales con Edge, Firefox y Narrador de S01 aplican solo a S01. Los flujos del bloque B tienen evidencia local en Chromium. WebKit queda pendiente para release. S04, S05 y G03 quedan pendientes. Commit sugerido `feat: add salary raise and verified incentive simulations`.
+
+### Bloque B — Revisión independiente de AGY y S02-REV-B1
+
+**2026-12-06 · S02 y S03 `READY_FOR_REVIEW`.** El propietario comunicó los siguientes resultados de la revisión independiente.
+
+- **S02:** `PASS CON OBSERVACIONES`, un hallazgo bajo, **S02-REV-B1**. Al colapsar «Inflación y gastos» con una entrada inválida, el encabezado no indicaba que había un error.
+- **S03:** `PASS`, cero hallazgos. AGY verificó de forma independiente las fuentes DGII/TSS y confirmó que los cambios fiscales de S03 están acotados al contrato de nómina directa y al registro de partidas.
+- **Evidencia de AGY:** Vitest 189/189, E2E focalizadas 8/8, comprobaciones independientes de navegador 22/23 y 32 E2E inventariadas. Dominio con 99.34 % de sentencias, 97.79 % de ramas y 100 % de funciones y líneas. Comparador S02 con 100 % en las cuatro métricas.
+- **Notas:** S02-NOTE-1 es pulido opcional reservado para S05. S03-NOTE-1 es una nota de trazabilidad y se conservan los registros históricos. Ambas quedan fuera de la corrección actual.
+
+**Corrección de S02-REV-B1.** Si la inflación o los gastos son inválidos, el botón «Inflación y gastos» muestra «Revisa los campos» en su nombre accesible, incluso al colapsar. Al reabrir, cada entrada conserva su error asociado. Corregir los valores restablece el subtítulo «Opcional» y los resultados. El cambio solo se activa en S02. Archivos de esta ronda: `src/components/calculators/AdvancedFields.tsx`, `src/components/simulators/RaiseSimulator.tsx`, `tests/e2e/simulators-block-b.spec.ts`, `CHANGELOG.md` y `PROGRESS.md`.
+
+- **Verificación de la corrección:** `npm run lint`, `npm run typecheck`, `npm run test` (189/189), `npm run build` y `git diff --check` pasaron. Chromium pasó 8/8 E2E focalizadas con el filtro del bloque B, incluida la nueva regresión que introduce inflación de −100 % y gastos negativos por separado, colapsa con teclado, comprueba el indicador visible y el nombre accesible, reabre y confirma la recuperación del resultado. `npm run test:e2e -- --list` inventarió 33 pruebas después de añadir la regresión.
+- **Cobertura focalizada de S02:** `npm run test:coverage -- tests/unit/raise-comparison.test.ts --coverage.include='src/domain/simulations/compare-raise.ts' --coverage.reporter=text` pasó 16/16 y reprodujo 100 % de sentencias (30/30), ramas (34/34), funciones (5/5) y líneas (26/26). La corrección se limita a presentación y pruebas de navegador.
+- **Límites y pendientes:** La regresión de esta ronda se verificó en Chromium. Pendientes la comprobación focalizada del revisor, la aprobación del propietario y la validación del bloque B en Edge con zoom nativo, Firefox, WebKit y lector de pantalla real. La evidencia manual de S01 aplica exclusivamente a ese módulo. Sigue pendiente el contraste operativo externo con SUIR/IR-4 y la validación combinada de nómina de 2027. S04, S05 y G03 quedan pendientes.
+
+### Cierre formal del bloque B por el propietario
+
+- **S02 y S03 `APPROVED`.** AGY confirmó S02-REV-B1 resuelto con dictamen `PASS`, 12/12 comprobaciones de navegador y 1/1 E2E focalizada. El propietario verificó aumento en pesos, aumento porcentual con inflación, objetivo neto e incentivo de desempeño. Conciliación y revisión visual satisfactorias.
+- **Registro para S05:** S02-UX01, destacar la comparación de bruto, neto y real. S02-UX02, priorizar el bruto necesario al elegir objetivo neto. S02-NOTE-1, espaciado del selector.
+- Se conservan los límites de navegadores, lector de pantalla, contraste externo y cobertura fiscal documentados para el bloque B. S03-NOTE-1 sigue como nota de trazabilidad. La autorización de esta ronda cubre exclusivamente S04/F09.
+
+## Etapa 03 — S04/F09, Mis simulaciones
+
+**2026-12-06 · S04 `READY_FOR_REVIEW`.** Rama `feat/03-simulators`, base `3e62fab`, con S01–S03 aprobados por el propietario en el árbol de trabajo.
+
+- **Flujo.** Nómina directa e inversa, equivalencias, proyección anual, ofertas y aumentos permiten guardar un escenario calculable al indicar un nombre y confirmar «Guardar en este navegador». En `/mis-simulaciones` se puede abrir una copia temporal que recalcula con la fecha fiscal o el horizonte guardado, renombrar, guardar un duplicado, eliminar un registro o limpiar la colección con confirmación. Las entradas de un formulario y los cambios en una copia abierta permanecen temporales hasta un nuevo guardado explícito.
+- **Contrato.** Zod y versión 1 bajo la clave `devengo:scenarios:v1`. Máximo de 50 escenarios, nombres de hasta 60 unidades UTF-16 y colección de hasta 128,000 unidades UTF-16 de JSON. Guardado de entradas canónicas, opciones, supuestos y confirmaciones necesarios. Los resultados se recalculan y no se persisten. Los datos de simulación quedan fuera de URL, solicitudes y registros de aplicación. Los textos explican que el perfil de navegador puede acceder a los datos y que no hay sincronización.
+- **Fallos y concurrencia.** Los datos corruptos y de versión desconocida se conservan y pueden eliminarse mediante confirmación. Las operaciones fallidas muestran un error y permiten seguir calculando. El tema y otras claves permanecen intactos. Web Locks serializa mutaciones cuando está disponible. El respaldo relee la colección antes de escribir y no puede garantizar dos escrituras exactamente simultáneas. [Contrato de almacenamiento](docs/ARCHITECTURE.md#fronteras-y-contratos)
+- **Archivos nuevos de S04.** `src/app/mis-simulaciones/page.tsx`, `src/components/scenarios/{SaveScenario,SavedScenarios,ScenarioDialog}.tsx`, `src/lib/storage/{scenario-schema,scenario-storage}.ts`, `tests/unit/scenario-storage.test.ts` y `tests/e2e/saved-scenarios.spec.ts`.
+- **Archivos modificados en S04.** `src/components/calculators/{SalaryCalculator,SalaryProjection}.tsx`, `src/components/simulators/{OfferSimulator,RaiseSimulator}.tsx`, `src/components/ui/Button.tsx`, `src/domain/payroll/project-payroll.ts`, `src/domain/simulations/{compare-offers,compare-raise}.ts`, `src/app/page.tsx`, `src/app/{metodologia,simuladores}/page.tsx`, `src/lib/navigation.ts`, `docs/ARCHITECTURE.md`, `PROGRESS.md` y `CHANGELOG.md`. El dominio solo expone esquemas existentes. Se conservan los algoritmos fiscales, las dependencias y los archivos de la mitigación G01-R18.
+
+### Evidencia de S04
+
+- **Checks.** Node 26.13.0/npm 11.20.0. `npm run lint`, `npm run typecheck`, `npm run test`, cobertura, `npm run build` y `git diff --check` pasaron. Vitest 200/200, con 11 casos de almacenamiento. `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.include='src/lib/storage/*.ts' --coverage.reporter=text` midió 97.56 % de sentencias, 93.79 % de ramas, 98.85 % de funciones y 98.55 % de líneas entre dominio y almacenamiento. En `lib/storage` por separado, 92.38 % de sentencias, 84.41 % de ramas, 94.11 % de funciones y 93.90 % de líneas. Parte de la integración de navegador se ejecutó en Chromium por fuera de la instrumentación de Vitest.
+- **Chromium focalizado 12/12.** Siete casos de S04 y cinco regresiones de catálogo, navegación, S01, S02-REV-B1 y S03. Se comprobaron el consentimiento, la ausencia de guardado al cancelar, editar, navegar o recargar, el recálculo con entradas recuperadas, la confirmación de borrado, datos corruptos y desconocidos, almacenamiento bloqueado, cuota agotada y ausencia de los datos sintéticos en las solicitudes observadas. En la primera pasada se corrigió la identificación de excepciones DOM entre entornos y se limitó el selector de avisos a la región de la biblioteca.
+- **Visual.** Chromium en claro/oscuro a 375 y 1440 px y comprobación de desbordamiento a 320 px. Axe sin hallazgos graves o críticos en las cuatro combinaciones. Capturas locales en `test-results/s04-screenshots/mis-simulaciones-{light,dark}-{375,1440}.png`.
+
+### Checklist del propietario para S04
+
+- [ ] Calcular una oferta de enero de 2026 con bruto A RD$500,000. Cancelar un intento de guardado y recargar para verificar que la lista queda vacía. Confirmar un segundo intento, abrir desde Mis simulaciones y comprobar la fecha fiscal y el neto A de RD$372,144.20. Editar la copia a febrero y volver a abrir para comprobar que el registro sigue en enero.
+- [ ] Renombrar, duplicar, cancelar un borrado y confirmar el borrado individual. Confirmar «Limpiar todo» y verificar que el tema y otras claves se conservan. Repetir con datos corruptos o una versión desconocida. Con almacenamiento bloqueado o sin cuota, comprobar el aviso y la disponibilidad del cálculo.
+- [ ] Solicitar revisión independiente y verificar teclado y lector de pantalla real, además de Edge, Firefox y WebKit. La evidencia de navegador de esta ronda es de Chromium. S05 y G03 quedan pendientes. Commit sugerido `feat: save simulations locally with explicit consent`.
+
+### S04 — Revisión independiente de AGY y correcciones focalizadas
+
+**2026-12-06 · S04 `READY_FOR_REVIEW`.** AGY emitió `PASS CON OBSERVACIONES`, con 0 hallazgos críticos, 0 altos, 1 medio y 2 bajos. Antes de esta corrección reportó Vitest 200/200, unitarias de S04 11/11, Chromium S04 7/7 y 40 E2E inventariadas. Verificó 30 o más escenarios independientes en navegador y confirmó privacidad, consentimiento, límites, recuperación, datos corruptos y concurrencia.
+
+| Hallazgo | Corrección y regresión |
+|---|---|
+| S04-REV-M1 | Cada apertura vuelve a leer las entradas persistidas, monta una copia nueva, recalcula y enfoca el encabezado. Reabrir, cambiar de escenario o cerrar con cambios temporales muestra una confirmación. Cancelar conserva el formulario y devuelve el foco al disparador. El borrado de un escenario abierto y la limpieza total también advierten si se perderán cambios temporales. Regresión sobre la misma simulación, con reapertura limpia y con cambios, cancelación, confirmación, recálculo y foco. |
+| S04-REV-B1 | El título de la copia abierta se deriva del registro guardado. El cambio de nombre conserva la instancia del formulario y sus cambios temporales. La regresión verifica el nuevo título, el resultado editado y las entradas persistidas. |
+| S04-REV-B2 | El aviso se vincula a las entradas del último guardado explícito. Al editar queda oculto y al volver exactamente a esas entradas vuelve a aparecer. La regresión cubre entradas válidas diferentes, un estado sin resultado y la vuelta al mismo importe con otro formato. El registro persistido conserva el mismo contenido. |
+
+- **Cobertura de almacenamiento.** La inicial reportada por AGY se reprodujo con la suite previa. Se añadieron pruebas sobre títulos y validación de cada clase relevante de escenario, IDs duplicados, excepciones de cuota y seguridad, lectura bloqueada, Web Locks y operaciones desactualizadas. `scenario-schema.ts` quedó al 100 % en las cuatro métricas. En `scenario-storage.ts` se conservan dos ramas defensivas sin pruebas artificiales. El respaldo para excepciones sin nombre no corresponde a los errores nativos habituales. El límite de tamaño al escribir no se alcanza con la cantidad y los campos acotados de v1. La lectura de colecciones sobredimensionadas sí se prueba.
+
+| Almacenamiento | Sentencias | Ramas | Funciones | Líneas |
+|---|---:|---:|---:|---:|
+| Antes de las correcciones | 92.38 % | 84.41 % | 94.11 % | 93.90 % |
+| Después de las correcciones | 99.04 % (104/105) | 97.40 % (75/77) | 100 % (17/17) | 100 % (82/82) |
+
+- **Checks de la ronda.** Lint, typecheck, Vitest 212/212, build y `git diff --check` pasaron. Cobertura focalizada con `npm run test:coverage -- tests/unit/scenario-storage.test.ts --coverage.include='src/lib/storage/*.ts' --coverage.reporter=text` pasó 23/23. Chromium focalizado pasó 15/15 sobre el build de producción, con 10 casos de S04 y cinco regresiones de catálogo, navegación, S01, S02-REV-B1 y S03. El inventario actual es de 43 E2E tras añadir las tres regresiones.
+- **Archivos de la ronda.** `src/components/scenarios/{SavedScenarios,SaveScenario}.tsx`, `src/components/scenarios/useRecoveredDraft.ts`, `src/components/calculators/{SalaryCalculator,SalaryProjection}.tsx`, `src/components/simulators/{OfferSimulator,RaiseSimulator}.tsx`, `tests/e2e/saved-scenarios.spec.ts`, `tests/unit/scenario-storage.test.ts`, `docs/ARCHITECTURE.md`, `PROGRESS.md` y `CHANGELOG.md`. Los módulos de almacenamiento y los contratos fiscales se conservan. G01-R18 y las dependencias coinciden con la base.
+- **Límites y pendientes.** Pendientes de rango S04 la revisión focalizada independiente, la decisión del propietario y la verificación con Edge, Firefox, WebKit y lector de pantalla real. Las pruebas de esta ronda son en Chromium. Sin Web Locks, la lectura previa a la escritura detecta cambios observados, con la limitación de escrituras exactamente simultáneas ya documentada. S05 y G03 quedan pendientes.
+
+### S04 — Aprobación formal del propietario
+
+- **2026-12-06 · S04 `APPROVED` por decisión del propietario.** AGY emitió el dictamen final `PASS` con cero hallazgos abiertos. S04-REV-M1, S04-REV-B1 y S04-REV-B2 quedaron resueltos.
+- **Evidencia independiente de AGY.** 23/23 unitarias de S04, 10/10 E2E de S04 y 6/6 comprobaciones focalizadas independientes. Inventario de 43 E2E al cierre de S04. Confirmó la integridad fiscal, el almacenamiento y las dependencias.
+- **Cobertura de almacenamiento confirmada.** 99.04 % de sentencias, 97.40 % de ramas y 100 % de funciones y líneas. `scenario-schema.ts` al 100 % en las cuatro métricas. Las dos ramas defensivas restantes conservan la justificación de la revisión focalizada.
+- **Alcance de la evidencia.** Las pruebas automatizadas de S04 corresponden a Chromium. Quedan pendientes las verificaciones de S04 en Edge con zoom nativo, Firefox, WebKit y lector de pantalla real. Las verificaciones manuales del propietario registradas para S01 se limitan a S01. La decisión autoriza continuar con S05 y deja G03 pendiente.
+
+## Etapa 03 — S05, verificación integrada para G03
+
+**2026-12-06 · S05 `READY_FOR_REVIEW`.** Rama `feat/03-simulators`, base `3e62fab`. S01–S04 aprobados por el propietario. Esta ronda parte de sus cambios locales, incluidos los archivos aún sin seguimiento. El dictamen independiente de G03 y la decisión del propietario quedan pendientes. Commit sugerido para la rama `feat: add salary decision simulators`.
+
+### S05-A — Pulido visual
+
+- **S02-UX01.** Aumentos agrupa bruto nominal, neto nominal y neto real en 12 meses. El cambio real aparece al introducir inflación, incluido 0 %. Los negativos conservan su signo, el cero se distingue de N/D y se explica el porcentaje con base cero.
+- **S02-UX02.** Objetivo neto coloca el bruto mensual necesario como cifra principal. Conserva el neto alcanzado, el objetivo y el excedente. La región de estado anuncia el bruto, el neto alcanzado y el excedente después de actualizar el cálculo.
+- **S02-NOTE-1.** El selector nativo reserva espacio para el indicador y recupera el indicador del navegador en colores forzados. Se conservaron los tokens, el flujo de teclado y los archivos de mitigación de G01-R18, verificados contra `3e62fab`. Esta ronda modifica la presentación de aumentos y sus E2E. El motor, las reglas, el almacenamiento y las dependencias quedaron intactos durante S05.
+- **Archivos de la ronda.** `src/components/simulators/RaiseSimulator.tsx`, `tests/e2e/{simulators-block-b,saved-scenarios}.spec.ts`, `docs/CALCULATION_SPEC.md`, `PROGRESS.md` y `CHANGELOG.md`. Los tres archivos de código y pruebas ya existían sin seguimiento al inicio. Los reportes, capturas y la cobertura se generan en carpetas ignoradas por Git.
+
+### S05-B — QA integrado
+
+Entorno WSL2, Node 26.13.0, npm 11.20.0, Next.js 16.5.0 y Playwright 1.65.2. Se usó Chromium sobre el build de producción.
+
+| Comando | Resultado |
+|---|---|
+| `npm run lint`, `npm run typecheck`, `git diff --check` | Exit 0. |
+| `npm run test` | 212/212, 12 archivos. |
+| `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.include='src/lib/storage/*.ts' --coverage.reporter=text --coverage.reporter=json --coverage.reporter=html` | 212/212. Cobertura conjunta y reporte en `coverage/`. |
+| `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text` | 212/212. Reprodujo las métricas del dominio por separado. |
+| `npm run build` | Exit 0 al recompilar con caché limpia y permiso de red local. Dos intentos iniciales fallaron en el puerto interno de Turbopack con `Operation not permitted`. Se preservó la caché generada antes de recompilar. |
+| `npm audit --fetch-retries=0 --fetch-timeout=15000 --cache /tmp/devengo-s05-npm-cache` | Exit 0, 0 vulnerabilidades reportadas por npm. El primer intento sin permiso adicional falló por DNS. |
+| `npm run test:e2e -- --list` | 45 casos en 7 archivos. |
+| `npm run test:e2e -- --project=chromium --workers=2` | 45/45 en 35.4 s en la ejecución final. |
+
+| Cobertura | Sentencias | Ramas | Funciones | Líneas |
+|---|---:|---:|---:|---:|
+| Dominio y almacenamiento | 99.27 % (408/411) | 97.67 % (252/258) | 100 % (87/87) | 100 % (346/346) |
+| Dominio | 99.34 % (304/306) | 97.79 % (177/181) | 100 % (70/70) | 100 % (264/264) |
+| Almacenamiento | 99.04 % (104/105) | 97.40 % (75/77) | 100 % (17/17) | 100 % (82/82) |
+| `scenario-schema.ts` | 100 % | 100 % | 100 % | 100 % |
+
+**Inventario.** Comparación por proyecto, archivo y título con Playwright `--list` de un archivo temporal de `3e62fab`: 21/21 casos G01/G02 conservados, 6 de Foundation y 15 de nómina. Los dos ajustes de S01–S03 en `payroll-n04.spec.ts` corresponden al catálogo ampliado y a la descripción de partidas. A los 43 casos del cierre de S04 se suman dos de S05. Distribución actual: 6 Foundation, 4 nómina, 7 N04, 4 N05, 7 ofertas, 6 bloque B y 11 escenarios guardados.
+
+**Regresión y privacidad.** Las aserciones cubren nómina directa e inversa, topes por fecha, proyección ordinaria y parcial, extras confirmados, conciliación A/B y beneficios separados, aumentos, gastos, inflación negativa, cero, N/D y bloqueo de 2027. Se observaron URL, solicitudes y cuerpos de petición, `localStorage` y `sessionStorage` en flujos con datos sintéticos. Se comprobó que los borradores permanecen temporales y que la clave de escenarios cambia por acciones explícitas. Las pruebas cubren guardar, cancelar, recuperar, volver a abrir, renombrar, duplicar, eliminar, limpiar, datos incompatibles, almacenamiento bloqueado y cuota. Dos pestañas de Chromium comprobaron guardados concurrentes con Web Locks y el rechazo de una limpieza desactualizada. El respaldo sin Web Locks conserva el límite de escrituras exactamente simultáneas documentado en la arquitectura.
+
+**Accesibilidad y visual.** Los 8 escaneos axe de aumentos y objetivo neto en temas claro y oscuro a 375 y 1440 px quedaron sin hallazgos graves o críticos. Se verificaron foco, teclado, estados vacío e inválido, colores forzados en el selector y ausencia de errores de consola en los recorridos instrumentados. El panel con un objetivo de RD$68,275,193.17 no desbordó a 320 ni a 768 px, con el desglose en su propia región desplazable. La primera corrida completa quedó 44/45 por una lectura separada de ancho al redimensionar. La prueba ahora comprueba el ancho de la página y el desbordamiento del panel en la misma lectura. Las dos auditorías visuales pasaron tres veces cada una con `npm run test:e2e -- tests/e2e/simulators-block-b.spec.ts --grep 'auditoría visual' --workers=2 --repeat-each=3`, además de la corrida completa final.
+
+**Evidencia local.** Ocho capturas nuevas en `test-results/s05-screenshots/{aumentos,objetivo}-{light,dark}-{375,1440}.png`. La corrida final regeneró también las capturas de ofertas, proyección, nómina y biblioteca en `test-results/`. El informe HTML de Chromium quedó en `playwright-report/index.html`.
+
+**Límites de entorno.** Los ejecutables compatibles con Playwright de Firefox y WebKit no están instalados en este entorno. La verificación se limita a Chromium y los casos ejecutados. Se conservan los avisos informativos de Vite sobre la carga de su configuración y de Node sobre el color de consola.
+
+### S05-C — Expediente para la revisión independiente de G03
+
+- **Alcance fiscal.** La revisión debe usar los fixtures y fuentes ya registrados, reproducir la conciliación de los simuladores y verificar los límites visibles de cada herramienta. La nómina integral de 2027 sigue deshabilitada. La comparación 2026/2027 y la regalía siguen N/D. Un horizonte parcial muestra solo el subtotal de los meses cubiertos. Permanecen pendientes el contraste operativo de redondeo con SUIR/IR-4 y el seguimiento documental de TC-01-2026-0010 y de la Resolución 72-03. Sigue sin verificarse el mínimo sectorial en el contexto estándar. [Fixtures S01–S03](docs/CALCULATION_SPEC.md#s01--comparación-de-ofertas-en-2026) · [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento) · [Fuentes y alcance del incentivo](docs/PAYROLL_N01_EVIDENCE.md#s03--incentivo-monetario-identificado)
+- **Revisión independiente.** Reproducir los checks integrados, contrastar el fixture S02 con la presentación en ambos modos, revisar el árbol incluido lo que está sin seguimiento, y verificar reconciliación, errores y privacidad. Registrar el dictamen de G03 por separado. Quedan pendientes WebKit, Lighthouse y Vercel Preview para el alcance aplicable de release.
+
+#### Checklist de referencia de la validación del propietario
+
+El resultado general comunicado por el propietario consta en el registro siguiente.
+
+- [ ] **Edge con zoom nativo al 200 %.** Alternar temas en `/simuladores/aumentos`, comparar monto y objetivo, y recorrer los campos y el desglose con Tab. Verificar cifras legibles, foco visible, scroll confinado a la tabla y que el encabezado y las tarjetas sigan visibles al desplazarse, como regresión de G01-R18.
+- [ ] **Firefox.** Usar el fixture S02 con bruto RD$50,000, aumento 10 % e inflación 5 %. Verificar +10.00 %, +8.85 % y +3.67 %. Cambiar a objetivo RD$45,191.00 y comprobar bruto RD$50,000.00, neto alcanzado y excedente cero. Guardar una simulación, recargar, recuperarla y confirmar su eliminación.
+- [ ] **Narrador de Windows.** Navegar el selector por teclado, escuchar el anuncio del bruto necesario en objetivo y leer los rótulos de la comparación, incluidos 0 % y N/D. Introducir inflación −100 %, comprobar el aviso al colapsar y corregir el dato. Cancelar un guardado y verificar el retorno del foco.
+
+### G03 — Dictamen independiente y ajustes finales
+
+- **Dictamen comunicado por el propietario.** AGY emitió `PASS` para S05 y `PASS CON OBSERVACIONES` para G03, con 10/10 criterios de G03 aprobados en la revisión. Reportó 212/212 unitarias, 45/45 E2E en Chromium y 8/8 comprobaciones independientes de navegador.
+- **Cobertura confirmada por AGY.** En orden de sentencias, ramas, funciones y líneas, el dominio registró 99.34 %, 97.79 %, 100 % y 100 %. El almacenamiento registró 99.04 %, 97.40 %, 100 % y 100 %.
+- **Validación del propietario.** Reportó satisfactorias las pruebas manuales en Edge con zoom nativo al 200 %, Firefox y Narrador, y la revisión visual. El reporte corresponde al árbol revisado antes de estos ajustes finales. G03 sigue pendiente de su decisión formal.
+- **G03-OBS-B1.** S02 incorpora `wcag22aa` en los escaneos axe de aumentos y objetivo neto de la auditoría visual.
+- **S04-UX01.** «Guardar simulación» se integra en el resumen de nómina directa e inversa, proyección, ofertas y aumentos como acción secundaria con un icono decorativo de marcador. Se conserva el diálogo de confirmación, el retorno de foco y el aviso de guardado al recuperar las mismas entradas después de un borrador inválido. En resultados sin cálculo válido se oculta la acción.
+- **Límites y release.** Continúan los pendientes de WebKit, Lighthouse y Vercel Preview y los límites fiscales, documentales y del almacenamiento sin Web Locks. [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md#limitaciones-aceptadas-y-seguimiento) · [Arquitectura](docs/ARCHITECTURE.md#fronteras-y-contratos)
+
+**Verificación de los ajustes.** En WSL2 con Node 26.13.0 y npm 11.20.0 pasaron `npm run lint`, `npm run typecheck`, `npm run test` (212/212), `npm run build` (Turbopack con caché limpia), `git diff --check` y `npm run test:e2e -- --project=chromium --workers=2` (45/45 en 33.6 s sobre producción). Con `wcag22aa` se ejecutaron los ocho escaneos de S02 a 375 y 1440 px en ambos temas y un escaneo adicional del estado guardado a 320 px en oscuro. Cero hallazgos graves o críticos en esos escaneos. Las regresiones comprobaron el botón dentro del resultado en las cinco vistas, el retorno de foco al cancelar y guardar, y la recuperación del aviso sin reescritura tras volver a los valores guardados. Los ejecutables de Playwright para Firefox y WebKit siguen ausentes en este entorno.
+
+**Evidencia visual.** Estado guardado de aumentos a 320 px en `test-results/g03-screenshots/aumento-guardado-dark-320.png`. La ejecución final actualizó las capturas de nómina en `test-results/n03-screenshots/`, proyección en `test-results/n04-screenshots/`, ofertas en `test-results/s01-ux-screenshots/` y aumentos y objetivo en `test-results/s05-screenshots/`. Informe en `playwright-report/index.html`.
+
+**Archivos de la ronda.** `src/components/scenarios/SaveScenario.tsx`, `src/components/calculators/{ResultPanel,SalaryCalculator,SalaryResult,SalaryProjection}.tsx`, `src/components/simulators/{OfferResults,OfferSimulator,RaiseSimulator}.tsx`, `tests/e2e/{saved-scenarios,simulators-block-b}.spec.ts`, `PROGRESS.md` y `CHANGELOG.md`. Los archivos de simuladores, guardado y sus regresiones ya estaban sin seguimiento. La ronda no añade archivos de código ni dependencias.

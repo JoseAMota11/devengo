@@ -13,6 +13,12 @@ export const additionalPayrollRules = {
     ruleId: "ISR-ADIC-OVERTIME",
     sourceIds: ["S04", "S05", "S09", "S11", "S21", "S22"],
   },
+  "performance-incentive": {
+    label: "Incentivo de desempeño pagado",
+    treatment: "taxable-income",
+    ruleId: "ISR-ADIC-PERFORMANCE-INCENTIVE",
+    sourceIds: ["S04", "S09", "S11"],
+  },
   "union-dues": {
     label: "Cuota sindical autorizada",
     treatment: "net-deduction",

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { BreakdownBar } from "./BreakdownBar";
 import { EmptyState } from "./EmptyState";
 import { ResultPanel } from "./ResultPanel";
@@ -32,7 +33,7 @@ function describePeriod(period: Period) {
 }
 
 export function SalaryResult({
-  payroll, inverse, primaryLabel, primaryValue, frequency, feedback, announcement,
+  payroll, inverse, primaryLabel, primaryValue, frequency, feedback, announcement, action,
 }: {
   payroll: PayrollEstimate | null;
   inverse: Extract<InversePayrollResult, { status: "ok" }> | null;
@@ -41,6 +42,7 @@ export function SalaryResult({
   frequency: FrequencyOption;
   feedback: string;
   announcement: string;
+  action?: ReactNode;
 }) {
   const additionalIncome = payroll?.additionalItems.filter(({ treatment }) => treatment !== "net-deduction") ?? [];
   const grossLabel = additionalIncome.length ? "Total de ingresos brutos" : "Bruto mensual";
@@ -65,6 +67,7 @@ export function SalaryResult({
           : "AFP, SFS e ISR del empleado."
       }
       secondaryMetrics={secondaryMetrics}
+      action={action}
       statusAnnouncement={announcement}
       footer={payroll ? <SalarySources payroll={payroll} /> : undefined}
     >

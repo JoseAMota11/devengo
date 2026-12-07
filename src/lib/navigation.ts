@@ -13,7 +13,7 @@ export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
     label: "Simuladores",
     href: "/simuladores",
     available: true,
-    description: "Proyección anual del salario ordinario",
+    description: "Comparación de ofertas, aumentos y proyección anual",
   },
   {
     id: "observatorio",
@@ -42,8 +42,8 @@ export const SECONDARY_NAV_ITEMS: readonly NavItem[] = [
   {
     id: "mis-simulaciones",
     label: "Mis simulaciones",
-    available: false,
-    badge: "Próximamente",
+    href: "/mis-simulaciones",
+    available: true,
     description: "Guardado local opcional en el navegador",
   },
 ];
@@ -91,19 +91,21 @@ export const TOOL_CATALOG: readonly ToolCatalogItem[] = [
     id: "ofertas",
     title: "Comparador de ofertas",
     description:
-      "Contrasta dos propuestas considerando neto real, gastos recurrentes, beneficios y horas trabajadas.",
+      "Contrasta dos ofertas por neto estimado, gastos, beneficios y efectivo por hora.",
     category: "simuladores",
-    stageLabel: "Próximamente",
-    status: "upcoming",
+    stageLabel: "Nómina 2026",
+    href: "/simuladores/ofertas",
+    status: "available",
   },
   {
     id: "aumentos",
     title: "Aumento y poder adquisitivo",
     description:
-      "Evalúa el impacto neto real de un aumento salarial frente a retenciones marginales e inflación.",
+      "Compara el neto con un aumento u objetivo y estima su poder adquisitivo.",
     category: "simuladores",
-    stageLabel: "Próximamente",
-    status: "upcoming",
+    stageLabel: "Nómina 2026",
+    href: "/simuladores/aumentos",
+    status: "available",
   },
   {
     id: "regalia",

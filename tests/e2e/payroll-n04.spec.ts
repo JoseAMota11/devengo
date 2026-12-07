@@ -10,7 +10,7 @@ test("simulators navigation follows the active section on desktop and mobile", a
   await desktopLink.click();
   await expect(desktopLink).toHaveAttribute("aria-current", "page");
   const tools = page.getByRole("region", { name: "Simuladores disponibles" });
-  await expect(tools.getByRole("link")).toHaveCount(1);
+  await expect(tools.getByRole("link", { name: /Proyección anual/ })).toBeVisible();
   await tools.getByRole("link", { name: /Proyección anual/ }).click();
   await expect(page).toHaveURL(new RegExp(projectionPath + "$"));
   await expect(desktopLink).toHaveAttribute("aria-current", "location");
@@ -78,7 +78,7 @@ test("additional items require authorization, remain direct only and stay in the
   await page.goto(salaryPath);
   await page.getByLabel("Fecha de nómina").fill("2026-02-01");
   await page.getByLabel("Sueldo base mensual").fill("50000");
-  await expect(page.getByLabel("Sueldo base mensual")).toHaveAccessibleDescription(/sin las comisiones ni las horas extra/);
+  await expect(page.getByLabel("Sueldo base mensual")).toHaveAccessibleDescription(/Declara comisiones, horas extra e incentivos por separado/);
   await expect(page.getByText("Total de ingresos brutos")).toHaveCount(0);
   const commission = page.getByLabel("Comisiones salariales", { exact: true });
   await expect(commission).toBeHidden();
