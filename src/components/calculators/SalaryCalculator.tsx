@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
 import { RotateCcw } from "lucide-react";
 import { AdditionalPayrollFields, emptyAdditionalDraft, readAdditionalDraft } from "./AdditionalPayrollFields";
+import { PaidOvertimeTransfer } from "./PaidOvertimeTransfer";
 import { SectorMinimumFields } from "./SectorMinimumFields";
 import { buildSalaryContext, canonicalSalaryAmount } from "./salary-form";
 import { CalculatorLayout } from "./CalculatorLayout";
@@ -63,12 +64,14 @@ export function SalaryCalculator({
   heading,
   initial,
   onDirtyChange,
+  allowPaidOvertimeTransfer = false,
 }: {
   initialMode?: SalaryMode;
   initialFrequency?: FrequencyOption;
   heading?: "mode" | CalculatorHeading;
   initial?: SavedPayroll;
   onDirtyChange?: (dirty: boolean) => void;
+  allowPaidOvertimeTransfer?: boolean;
 }) {
   const modeGroup = useId();
   const today = useSyncExternalStore(subscribeToDate, getCurrentRdCivilDate, readServerDate);
@@ -80,6 +83,17 @@ export function SalaryCalculator({
   const [useSectorMinimum, setUseSectorMinimum] = useState(Boolean(initial?.minimum));
   const [rawMinimum, setRawMinimum] = useState(initial?.minimum ?? "");
   const [additionalDraft, setAdditionalDraft] = useState(() => restoreAdditional(initial));
+  const [transferRevision, setTransferRevision] = useState(0);
+  const [transferReset, setTransferReset] = useState(0);
+  const [importedMonth, setImportedMonth] = useState<string | null>(null);
+  const [transferNotice, setTransferNotice] = useState("");
+  const markDraftEdited = () => setTransferRevision((revision) => revision + 1);
+  function discardImported() {
+    if (importedMonth === null) return;
+    setAdditionalDraft((previous) => ({ ...previous, "paid-overtime": "" }));
+    setImportedMonth(null);
+    setTransferNotice("Se retiró el importe importado al cambiar de mes o empleador.");
+  }
   const additional = useMemo(() => readAdditionalDraft(additionalDraft), [additionalDraft]);
   const [announcement, setAnnouncement] = useState("");
   useRecoveredDraft(onDirtyChange, () => [
@@ -154,6 +168,12 @@ export function SalaryCalculator({
     && Object.values(additionalDraft).every((value) => !value);
 
   function reset() {
+    if (allowPaidOvertimeTransfer) {
+      setTransferReset((previous) => previous + 1);
+      setImportedMonth(null);
+      setTransferNotice("");
+      markDraftEdited();
+    }
     if (isPristine) return;
     setMode(initialMode);
     setAmounts(emptyAmounts);
@@ -183,6 +203,8 @@ export function SalaryCalculator({
                 <label key={key} className="flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-1 text-center text-sm font-medium text-ink transition-colors hover:bg-surface has-[:checked]:bg-brand-soft has-[:checked]:text-brand-soft-ink has-[:checked]:ring-1 has-[:checked]:ring-brand/60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-focus-ring)]">
                   <input type="radio" name={modeGroup} className="sr-only" checked={mode === key} onChange={() => {
                     setAnnouncement("");
+                    markDraftEdited();
+                    setTransferReset((previous) => previous + 1);
                     setMode(key);
                   }} />
                   {label}
@@ -197,6 +219,7 @@ export function SalaryCalculator({
             value={amounts[mode]}
             onValueChange={(value) => {
               if (!value || parseMoneyInput(value).status === "invalid") setAnnouncement("");
+              markDraftEdited();
               setAmounts((previous) => ({ ...previous, [mode]: value }));
             }}
             error={amountError}
@@ -207,13 +230,18 @@ export function SalaryCalculator({
 
           <DateInput id="fecha-vigencia" label="Fecha de nómina" value={date} onValueChange={(value) => {
             setAnnouncement("");
+            markDraftEdited();
+            if (value.slice(0, 7) !== date.slice(0, 7)) {
+              discardImported();
+              setTransferReset((previous) => previous + 1);
+            }
             setChosenDate(value);
           }} error={dateError} helperText={initialDateNotice || "El orden de la fecha depende del navegador. Cobertura de enero a diciembre de 2026."} />
 
-          <FrequencySelector value={frequency} onChange={setFrequency} label="Equivalencia de montos" />
+          <FrequencySelector value={frequency} onChange={(value) => { markDraftEdited(); setFrequency(value); }} label="Equivalencia de montos" />
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <Button variant="secondary" onClick={reset} aria-disabled={isPristine} className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60">
+            <Button variant="secondary" onClick={reset} aria-disabled={isPristine && !allowPaidOvertimeTransfer} className="aria-disabled:cursor-not-allowed aria-disabled:opacity-60">
               <RotateCcw aria-hidden="true" className="h-4 w-4" strokeWidth={2} />
               Restablecer
             </Button>
@@ -222,16 +250,38 @@ export function SalaryCalculator({
           <SectorMinimumFields enabled={useSectorMinimum} value={rawMinimum} error={minimumError}
             onEnabledChange={(enabled) => {
               setAnnouncement("");
+              markDraftEdited();
               setUseSectorMinimum(enabled);
             }}
             onValueChange={(value) => {
               if (!value || parseMoneyInput(value).status === "invalid") setAnnouncement("");
+              markDraftEdited();
               setRawMinimum(value);
             }}
           />
 
           {mode === "gross" ? (
-            <AdditionalPayrollFields draft={additionalDraft} parsed={additional} onChange={setAdditionalDraft} />
+            <>
+              <AdditionalPayrollFields draft={additionalDraft} parsed={additional} onChange={(updated) => {
+                markDraftEdited();
+                if (updated["paid-overtime"] !== additionalDraft["paid-overtime"]
+                  && canonicalSalaryAmount(updated["paid-overtime"]).value !== canonicalSalaryAmount(additionalDraft["paid-overtime"]).value) {
+                  setImportedMonth(null);
+                }
+                setAdditionalDraft(updated);
+              }} />
+              {allowPaidOvertimeTransfer && (
+                <PaidOvertimeTransfer key={transferReset} imported={importedMonth !== null}
+                  target={{ mode, date, gross: amounts.gross, useSectorMinimum, minimum: rawMinimum, additional: additionalDraft, revision: transferRevision }}
+                  onApply={(amount, month) => {
+                    setAdditionalDraft((previous) => ({ ...previous, "paid-overtime": amount }));
+                    setImportedMonth(month);
+                    setTransferNotice("");
+                    markDraftEdited();
+                  }} onChangeEmployer={() => { discardImported(); markDraftEdited(); }} />
+              )}
+              {transferNotice && <p role="status" className="text-sm text-muted">{transferNotice}</p>}
+            </>
           ) : (
             <p className="text-xs text-muted">Las partidas adicionales se estiman en bruto a neto.</p>
           )}

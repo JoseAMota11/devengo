@@ -1,17 +1,17 @@
 # PROGRESS — Registro vivo
 
-Fecha inicial: 2026-12-05. Última actualización: 2026-12-06. Etapa 01 aprobada e integrada en main mediante PR #1 (merge 396e1d3), con 2/2 checks de GitHub Actions exitosos. El propietario aprobó formalmente N05, G02 y la Etapa 02 el 2026-12-05. N01 y N02 están cerrados. N03 y N04 cuentan con aprobación del propietario.
+Fecha inicial: 2026-12-05. Última actualización: 2026-12-17. Etapa 01 aprobada e integrada en main mediante PR #1 (merge 396e1d3), con 2/2 checks de GitHub Actions exitosos. El propietario aprobó formalmente N05, G02 y la Etapa 02 el 2026-12-05. N01 y N02 están cerrados. N03 y N04 cuentan con aprobación del propietario.
 
 | Etapa | Estado | Evidencia | Aprobación propietario |
 |---|---|---|---|
 | 01 | APPROVED | B01–B04 + 17/17 hallazgos resueltos + revisión diferencial final Claude Code (`PASS CON OBSERVACIONES`, recomienda aprobar `G01`: 23/23 unitarias, 6/6 E2E, `npm ci`, lint, typecheck, build, `npm audit` 0 vulnerabilidades) + `G01-R18` mitigado por validación manual en Edge + cierre `O1`, `O3`, `O5` | Aprobado — 2026-12-05 |
 | 02 | APPROVED | N01 y N02 cerrados. N03 a N05 `APPROVED`. G02 `APPROVED` tras auditoría independiente y revisión focalizada con `PASS CON OBSERVACIONES`. [Expediente G02](docs/PAYROLL_G02_EVIDENCE.md) | Aprobación explícita del propietario — 2026-12-05 |
 | 03 | APPROVED | S01–S05 `APPROVED`. S05 obtuvo `PASS` independiente y G03 obtuvo `PASS CON OBSERVACIONES`, con 10/10 criterios y 8/8 comprobaciones independientes de navegador. [Cierre de la etapa 03](#etapa-03--aprobación-formal-de-s05-y-g03) | S01–S05 y G03 aprobados por el propietario. Cierre de etapa — 2026-12-06. |
-| 04 | TODO | — | pendiente |
-| 05 | TODO | — | pendiente |
+| 04 | APPROVED | L01–L06 and G04 approved. AGY’s final verdict was `PASS WITH OBSERVATIONS`. [Formal Stage 04 closure](#stage-04--formal-owner-closure) | Owner approval of L06, G04 and Stage 04 on 2026-12-17. Git integration and deployment pending. |
+| 05 | TODO | Unstarted. Safari/WebKit carried forward to G05 release readiness. | Pending |
 
 ## Estado actual
-Etapa 03 cerrada documentalmente en `feat/03-simulators`, base `3e62fab`. La implementación está en `bbbfb90`. S01–S05 y G03 están `APPROVED` por decisión del propietario. La etapa 04 sigue `TODO`. Las herramientas permanecen en vista previa.
+The owner approved L06, G04 and Stage 04 on 2026-12-17. L01–L05 and G01–G03 retain their approvals. Git integration and deployment are pending on `feat/04-labor` at baseline `553a06e`. Stage 05 remains unstarted. Safari/WebKit verification is assigned to Stage 05 / G05 release readiness. Payroll coverage remains limited to 2026.
 
 ## Registro por tarea (añadir entradas, no borrar historial)
 - Fecha / etapa / ID: 2026-12-05 / Etapa 01 / B01
@@ -116,7 +116,7 @@ Etapa 03 cerrada documentalmente en `feat/03-simulators`, base `3e62fab`. La imp
   - `npm run test:coverage`: exit 0 — 4 archivos, 23/23 pruebas aprobadas (`lib/format/date.ts` 96.77%, `lib/format/money.ts` 97.67%, `BreakdownBar`/`FrequencySelector`/`DateInput`/`MoneyInput`/`ResultPanel` 100%).
   - `npm run build`: exit 0 — Next.js 16.5.0 (Turbopack) vía `scripts/run-next.mjs`, compilado en 995ms, rutas estáticas `/`, `/calculadoras`, `/_not-found`.
   - `npm run test:e2e`: exit 0 — 6/6 pruebas Chromium sobre build de producción (incluyendo `prefers-reduced-motion`, radios nativos por teclado, diálogo móvil con nombre propio, campo de fecha >=44px, token de foco en panel oscuro, desglose sin `%`, 0 overflow 320–1440px, 0 violaciones críticas/graves `axe-core` WCAG 2.2 AA en claro y oscuro).
-  - `npm ci` en copia aislada (`/tmp/devengo-npm-ci-test`, eliminada tras la prueba): exit 0 — 465 paquetes instalados, 472 auditados, 0 vulnerabilidades.
+  - `npm ci` en una copia aislada eliminada tras la prueba: exit 0 — 465 paquetes instalados, 472 auditados, 0 vulnerabilidades.
 - Fuentes/fixtures y vigencia (si aplica): N/A (sin motor fiscal ni cifras normativas en Etapa 01).
 - Capturas / preview (si existe): Capturas G01 regeneradas en `test-results/g01-screenshots/` (excluido por `.gitignore`); revisadas visualmente `home-light-1440x900.png` y `home-light-1440x900-illustrative.png`.
 - Hallazgos o bloqueadores:
@@ -408,7 +408,7 @@ Resultados de la ejecución previa a las correcciones de G02, con 133 pruebas Vi
 | B7 | Corregido | `project-payroll.ts`, `CALCULATION_SPEC.md`. Se rechaza el contexto no admitido antes de recorrer el horizonte. | Vitest verifica `context-outside-coverage` sin cifras para un horizonte 2027 enteramente fuera de cobertura. La proyección sin meses válidos con contexto admitido sigue cubierta por una prueba existente. |
 
 - **Archivo nuevo.** `src/domain/payroll/frequency.ts`. Regresiones añadidas en las suites existentes `payroll-n04.test.ts` y `payroll-n05.spec.ts`. Se actualizaron las expectativas de trazabilidad en `payroll-registry.test.ts` y `payroll.test.ts`.
-- **Verificación final con Node 26.13.0 y npm 11.20.0.** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:coverage`, `npm run build`, `npm run test:e2e` y `npm audit --cache /tmp/devengo-g02-npm-cache` terminaron con exit 0. Vitest pasó 134/134. Cobertura global de 92.01% en sentencias, 80.26% en ramas, 88.04% en funciones y 92.80% en líneas. Dominio de nómina con 100% en sentencias, funciones y líneas y 98% en ramas. Turbopack prerenderizó las rutas. Chromium pasó 21/21. La auditoría npm reportó 0 vulnerabilidades.
+- **Verificación final con Node 26.13.0 y npm 11.20.0.** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:coverage`, `npm run build`, `npm run test:e2e` y `npm audit --cache "$(mktemp -d)"` terminaron con exit 0. Vitest pasó 134/134. Cobertura global de 92.01% en sentencias, 80.26% en ramas, 88.04% en funciones y 92.80% en líneas. Dominio de nómina con 100% en sentencias, funciones y líneas y 98% en ramas. Turbopack prerenderizó las rutas. Chromium pasó 21/21. La auditoría npm reportó 0 vulnerabilidades.
 - **Incidencias de verificación.** El primer build falló al abrir el puerto interno de Turbopack. Se preservó la caché de ese intento y el build pasó con caché limpia y permiso de red local. El primer acceso de npm al registro falló por DNS y se completó con permiso de red. Se corrigieron el importe esperado, calculado aparte con Decimal, y el selector del nuevo E2E de horas extra. Se mantienen los avisos informativos de Vite y Node sobre configuración y color de consola.
 - **Evidencia visual.** `/metodologia` en Chromium sin desbordamiento a 375 y 1440 px, con axe sin hallazgos serios ni críticos en los escenarios probados. Capturas inspeccionadas en `test-results/n05-screenshots/metodologia-dark-375.png` y `test-results/n05-screenshots/metodologia-light-1440.png`.
 - **Estado al entregar las correcciones.** `READY_FOR_REVIEW` para el dictamen focalizado y la decisión del propietario. Los pendientes se registran en el cierre formal.
@@ -648,7 +648,7 @@ Entorno WSL2, Node 26.13.0, npm 11.20.0, Next.js 16.5.0 y Playwright 1.65.2. Se 
 | `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.include='src/lib/storage/*.ts' --coverage.reporter=text --coverage.reporter=json --coverage.reporter=html` | 212/212. Cobertura conjunta y reporte en `coverage/`. |
 | `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text` | 212/212. Reprodujo las métricas del dominio por separado. |
 | `npm run build` | Exit 0 al recompilar con caché limpia y permiso de red local. Dos intentos iniciales fallaron en el puerto interno de Turbopack con `Operation not permitted`. Se preservó la caché generada antes de recompilar. |
-| `npm audit --fetch-retries=0 --fetch-timeout=15000 --cache /tmp/devengo-s05-npm-cache` | Exit 0, 0 vulnerabilidades reportadas por npm. El primer intento sin permiso adicional falló por DNS. |
+| `npm audit --fetch-retries=0 --fetch-timeout=15000 --cache "$(mktemp -d)"` | Exit 0, 0 vulnerabilidades reportadas por npm. El primer intento sin permiso adicional falló por DNS. |
 | `npm run test:e2e -- --list` | 45 casos en 7 archivos. |
 | `npm run test:e2e -- --project=chromium --workers=2` | 45/45 en 35.4 s en la ejecución final. |
 
@@ -761,3 +761,386 @@ tests/unit/payroll-s03.test.ts
 tests/unit/raise-comparison.test.ts
 tests/unit/scenario-storage.test.ts
 ```
+
+## Etapa 04 — checkpoint L01
+
+- **Fecha, ID y estado.** 2026-12-07, L01, `READY_FOR_REVIEW`. Rama `feat/04-labor`, base `553a06e`, árbol limpio al iniciar. G01–G03 `APPROVED`. El propietario autorizó solo L01.
+- **Modelo y agentes.** Claude Code con Opus 5.5 como agente principal, por selección de la sesión. AGENT_STRATEGY recomienda Sonnet Medium. Tres subagentes de investigación de solo lectura con Sonnet, uno por ámbito:
+  - A: regalía, vacaciones y prestaciones.
+  - B: jornada, horas extra, nocturna y bonificación.
+  - C: costo patronal y tratamiento fiscal.
+  El agente principal verificó directamente el Código de Trabajo (arts. 76, 80, 82–86, 95, 147–165, 177–183, 203–205 y 219–227), las imágenes del Reglamento 258-93 (arts. 14, 32, 34 y 36–38), la Ley 87-01 (arts. 17, 18, 56, 57, 140, 199 y 201), la FAQ de la TSS (preguntas 13, 14 y 20), la CNSS 72-03 y la Ley 30-26 (arts. 16, 33 y 62). Cuota restante no disponible en esta sesión.
+- **Alcance real.** L01 contiene:
+  - registro de 18 fuentes con fecha de consulta, hash y estado de acceso;
+  - matriz de reglas por herramienta con estados VERIFIED, PARTIALLY_VERIFIED y UNVERIFIED;
+  - tratamiento ISR, TSS e INFOTEP;
+  - cobertura y exclusiones;
+  - integración con la proyección y el comparador sin doble conteo;
+  - dependencias;
+  - 18 hallazgos y 8 decisiones del propietario;
+  - casos de referencia independientes;
+  - contratos documentales para L02–L05.
+  No hay calculadoras, UI, algoritmos ni cambios al motor fiscal.
+- **Archivos.**
+  - Nuevos: `docs/LABOR_L01_EVIDENCE.md`, `docs/LABOR_L01_FIXTURES.md` y `docs/LABOR_L01_CONTRACTS.md`.
+  - Modificados: `docs/CALCULATION_SPEC.md` (enlace en §4), `PROGRESS.md` y `CHANGELOG.md`.
+- **Fuentes y fixtures.**
+  - Divisor 23.83 verificado en el Reglamento 258-93.
+  - Tasas patronales AFP 7.10 % y SFS 7.09 %, SRL con cuota fija del 1 % y tope SRL de 4 SMN (86,699.20 y 92,892.00).
+  - Exenciones del art. 86 del Código de Trabajo y del art. 299 k), y de la Ley 30-26 en sus arts. 16 y 33.
+  - Los fixtures se derivaron con `decimal` de Python (precisión 40, mitad hacia arriba) sin código de Devengo, con tolerancia RD$0.00. Los casos frontera sin decisión quedan `BLOCKED_DECISION`.
+- **Comandos.** No se ejecutaron lint, typecheck, test ni build porque L01 no modifica código. `git status --short` y `git diff --stat` revisados al cerrar.
+- **Fuentes no accesibles.**
+  - Calculadora del Ministerio de Trabajo: error de certificado. No se desactivó la verificación TLS.
+  - Índice de resoluciones del Ministerio de Trabajo y CNS-01-2025: HTTP 473.
+  - SIL del Congreso, Consultoría Jurídica y Gaceta Oficial: no consultados.
+  - Guía 11 de la DGII: 404.
+  - Instructivos antiguos de la TSS: 404.
+  - Ley 187-07 oficial y Ley 116-80 oficial: solo copias secundarias.
+- **Hallazgos principales.**
+  - Sin contraste oficial ejecutado (F-01).
+  - Convención de fechas (F-02) y definición de salario ordinario respecto de comisiones (F-04).
+  - Superposiciones de tramos en 6 meses, 1 año y 5 años (F-05, F-07).
+  - Acumulación del recargo nocturno con horas extra sin regla (F-12).
+  - Reforma laboral no promulgada según la prensa, pendiente de confirmación oficial (F-17).
+  [Matriz y decisiones](docs/LABOR_L01_EVIDENCE.md#disposición-de-hallazgos)
+- **Límites preservados.** La nómina de 2027 y el paquete fiscal 2027 siguen bloqueados. La cobertura laboral propuesta es 2026. Se conservan las limitaciones aceptadas en G02 y G03.
+- **Revisión independiente.** Codex, primera revisión: `BLOCKED` con 5 hallazgos altos y 3 medios ([revisión](docs/reviews/L01_CODEX_REVIEW.md)). **Aprobación del propietario.** Pendiente.
+
+### L01 — remediación R1 (2026-12-07)
+
+- **Estado.** `READY_FOR_REVIEW`. Remediación documental dirigida, sin subagentes. La revisión original se conserva sin cambios (SHA-256 `500a2563dec0cd5111c7cfaa72393bc5d67a2bafad181509255270f59402a60b`).
+- **Fuentes primarias verificadas.** El agente principal verificó las fuentes citadas por el revisor:
+  - SCJ 2011 (Tercera Sala), SCJ 2015 (Salas Reunidas) y SCJ-TS-22-1008;
+  - Decreto 287-26 (G.O. 11239) y el aviso de Presidencia del 2026-06-02;
+  - G.O. 11247 y el art. 1 del Código Civil;
+  - Decreto 565-99 en la compilación de EGEHID;
+  - Ley 187-07 en Consultoría (texto parcial);
+  - Ley 116-80 en el sitio de INFOTEP (sin capa de texto, cotejada con la copia SITEAL).
+
+  Quedan sin acceso para el agente principal la guía y la calculadora del Ministerio (TLS) y el texto de la DGII Consulta 14-2023.
+- **Correcciones.**
+  - **Regalía.** Sin tope duro ni selector de salario mínimo. Lectura de la duodécima parte completa, con cuarentena por encima de RD$79,301.60 (D-01).
+  - **Vacaciones.** Elegibilidad del art. 179, salario del mes y derecho posterior al primer año como «no calculado».
+  - **Horas extra.** Exceso diario con umbral cronológico de 68 h y límite trimestral no evaluado.
+  - **SRL.** Régimen 548-03 / 287-26 con prima notificada obligatoria o N/D. INFOTEP 1 % patronal y retención del 0.5 % separada.
+  - **L03.** Limitado al desahucio lícito, con protecciones del art. 75, la Ley 187-07 y estados por componente.
+  - **Fechas.** Convención LAB-FECHA con exclusión de los bordes ajustados.
+  - **Ley 30-26.** Conocida el 2026-06-20 en el Distrito Nacional y el 2026-06-21 en las provincias.
+  - **Comisiones.** Devuelven `unsupported` explícito.
+  - **Profit sharing.** Antigüedad al cierre o a la salida, fondo cero frente a fondo ausente y art. 38.d.
+  - **Provisión.** Se elimina la provisión de vacaciones.
+- **Fixtures corregidos.**
+  - REG-06, INT-02 e INT-04 pasan a `blocked` con referencias de duodécima parte completa.
+  - VAC-11 pasa de 8182.96 a 8812.42.
+  - PRE-05 pasa de bloqueado a 17624.84.
+  - HEX-06 pasa a HEXP-01 con 5728.08 (D-04).
+  - EMP-07 pasa a N/D.
+- **Fixtures nuevos.**
+  - REG-07/07B, REG-09 a REG-12;
+  - VAC-12 a VAC-15;
+  - PRE-05B y PRE-10;
+  - CES-13, CES-15 y CES-16;
+  - L03-X01 a L03-X07 y MIX-01/02 (subtotal 147114.98);
+  - HEXD-01 a HEXD-08 y NOC-01 (188.84);
+  - BON-08 a BON-13;
+  - EMP-07B, EMP-09 y EMP-10;
+  - INT-05 (neto 46274.45) a INT-08;
+  - DATE-01 a DATE-05;
+  - pruebas de doble conteo.
+- **Hallazgos nuevos.** F-19, por el conflicto en la fecha de vigencia del Decreto 287-26 (sin efecto en el cálculo), y F-20, por la mención del preaviso en el art. 32 frente al art. 14.
+- **Archivos.** Reescritos `docs/LABOR_L01_EVIDENCE.md`, `docs/LABOR_L01_FIXTURES.md` y `docs/LABOR_L01_CONTRACTS.md`. Actualizados `docs/CALCULATION_SPEC.md` §4, `PROGRESS.md` y `CHANGELOG.md`. `docs/reviews/L01_CODEX_REVIEW.md` no se modificó.
+- **Comandos.** `git status --short` y `git diff --check`. No se ejecutaron lint, typecheck, test ni build porque no hay cambios de código.
+- **Pendiente.** Nueva revisión independiente y decisiones D-01 a D-08. L02 no se inició. No se marcó `APPROVED`.
+
+### L01 — remediación R2 (2026-12-07)
+
+- **Estado.** `READY_FOR_REVIEW`. Remediación dirigida de los bloqueadores L02 de la [re-revisión R1](docs/reviews/L01_CODEX_R1_REVIEW.md) (`BLOCKED`), sin nueva investigación amplia ni subagentes. Ambas revisiones se conservan sin cambios (SHA-256 `500a2563…f59402a60b` y `d100d547…082becb3b`).
+- **L02.**
+  - Se retira la cuarentena de RD$79,301.60: duodécima parte completa con la tensión del art. 219 documentada.
+  - Se aceptan comisiones ordinarias confirmadas en la regalía (REG-11 = 30500.00).
+  - Resultados `actual`, `forecast` y `payable` separados, con corte real, sin solapamiento, devengos hasta la salida confirmados y historial de pago de cuatro estados (`unknown` → N/D).
+  - Vacaciones por período identificado con fechas de acumulación, historial de disfrute aparte y remuneración habitual aparte del pago parcial final.
+  - La regalía queda ligada a la oferta y a sus meses de devengo; la proyección usa el pronóstico anual, no el saldo.
+- **Fixtures.**
+  - Corregidos: REG-06 (200000.00), REG-07B, INT-02 (4954516.12) e INT-04 B (4876516.12) pasan a `ok`; REG-11 pasa a 30500.00; DATE-01 a DATE-03 se reescriben.
+  - Nuevos: REG-09B/09C, REG-10B, REG-11B, REG-13, REG-15 a REG-17, VAC-08B, VAC-16 a VAC-18, INT-04B, INT-09, DATE-06, EMP-11 y BON-14.
+  - Condicionales: PRE-09, HEXD-04, HEXD-07, INT-05 (vínculo), EMP-07B y BON-14.
+- **Condiciones bloqueantes.** C-L03-01 a 05, C-L04-01 a 04 y C-L05-01 a 04 quedan registradas en la matriz; esos contratos no están listos para implementar.
+- **Archivos.** Actualizados los tres documentos L01, `docs/CALCULATION_SPEC.md`, `PROGRESS.md` y `CHANGELOG.md`. Las revisiones no se modificaron.
+- **Comandos.** `git status --short` y `git diff --check`. No se ejecutaron lint, typecheck, test ni build porque no hay cambios de código.
+- **Pendiente.** Nueva revisión independiente y decisiones del propietario. L02 no se inició. No se marcó `APPROVED`.
+
+### L01 — remediación R3 (2026-12-07)
+
+- **Estado.** `READY_FOR_REVIEW`. Remediación dirigida de la [re-revisión R2](docs/reviews/L01_CODEX_R2_REVIEW.md) (`BLOCKED`), sin investigación jurídica nueva ni subagentes. La política de regalía y comisiones no se reabrió. Las tres revisiones se conservan sin cambios (SHA-256 `500a2563…f59402a60b`, `d100d547…082becb3b` y `e73c0f25…98621e41`).
+- **H1 (regalía).** Escenario canónico de filas de devengo con intervalo civil, cobertura exacta hasta el corte, ceros confirmados frente a meses ausentes, sin solapes ni días fuera del empleo o posteriores al corte, corte igual a la salida y pronóstico solo de meses cerrados. Resultados `accrued`, `annual` y `payable` separados, con historial `none-paid`, `partially-paid`, `fully-paid` o `unknown`.
+- **H2 (vacaciones).** Fecha de referencia obligatoria; período completo a esa fecha; régimen ordinario exigible; uso `wholly-unused`, `partially-used` (días restantes verificados) o `unknown`; remuneración durante el empleo separada de la compensación en la terminación.
+- **H3 (integración).** `projectAnnualWithChristmas` (L02) deriva la nómina ordinaria y la regalía del mismo escenario, con estados `invalid`, `unsupported`, `complete` y `partial`, y admite doce meses reales sin pronóstico.
+- **M1.** La tabla de compuertas por checkpoint es autoritativa; LAB-FECHA, contratos y fixtures DATE alineados; la exclusión D-02 de 5 años se conserva; las 13 condiciones de L03–L05 siguen aisladas.
+- **Fixtures.**
+  - Regalía (sección reescrita): REG-09/09B/09C/09D, REG-10 a REG-10D, REG-11 a REG-11C, REG-15 a REG-15C y REG-16 a REG-22.
+  - Vacaciones (sección reescrita): VAC-17B, VAC-18B, VAC-19/19B, VAC-20, VAC-21 a VAC-21C, VAC-22 y VAC-23/23B.
+  - Integración: INT-01B, INT-03, INT-04B a INT-04E, INT-09 e INT-10.
+  - Fechas: DATE-07.
+- **Archivos.** Actualizados los tres documentos L01, `docs/CALCULATION_SPEC.md`, `PROGRESS.md` y `CHANGELOG.md`. Las revisiones no se modificaron.
+- **Comandos.** `git status --short` y `git diff --check`. No se ejecutaron lint, typecheck, test ni build porque no hay cambios de código.
+- **Pendiente.** Nueva revisión independiente y decisiones del propietario. L02 no se inició. No se marcó `APPROVED`.
+
+## Etapa 04 — cierre de L01
+
+- **Fecha y decisión.** 2026-12-07. El propietario registró L01 como `APPROVED` bajo validación por etapas y autorizó solo el cierre de L01 y L02.
+- **Revisión independiente.** R3: `PASS CON OBSERVACIONES`, con las observaciones de aceptación L02-OBS-01 (orden de fechas antes de la cobertura de intervalos y precedencia determinista) y L02-OBS-02 (corrección de VAC-09). El dictamen se conserva tal como lo reportó el propietario; no hay archivo de revisión R3 en `docs/reviews/`.
+- **Políticas aprobadas.** D-01 (duodécima parte completa con la tensión del art. 219 documentada), D-02 (exclusión de fronteras sin resolver; vacaciones con cierre en exactamente 5 años bloqueado), D-03 (fechas civiles, aniversarios anclados y ventanas de ambigüedad), D-04 (precisión completa y redondeo mitad hacia arriba por componente) y D-07 (comisiones ordinarias confirmadas solo en la regalía).
+- **Abiertos.** D-05, D-06, D-08 y las 13 condiciones C-L03-01 a C-L05-04.
+
+## Etapa 04 — L02 regalía pascual y vacaciones
+
+- **Estado.** `READY_FOR_REVIEW`. Rama `feat/04-labor`, base `553a06e`. Claude Code, Sonnet 5.5, sin subagentes. Cuota restante no disponible en esta sesión.
+- **L02-A regalía.** `calculateChristmasSalary` con el escenario canónico de devengos: cobertura civil exacta, filas reales y pronosticadas separadas, cero confirmado frente a mes ausente, comisiones ordinarias confirmadas, `accrued` / `annual` / `payable`, cuatro estados del historial, pago el 20 de diciembre y constancia con salida, exención ISR y no cotizable, advertencia `art-219-textual-tension`.
+- **L02-B vacaciones.** `calculateVacation` con período anclado completo a la fecha de referencia, remuneración habitual ÷ 23.83, días restantes verificados, proporción del primer año en desahucio del empleador, remuneración durante el empleo separada de la compensación en la terminación, proporción posterior `not-calculated` y casos no soportados o ambiguos explícitos. `completedServicePeriods` ofrece al formulario solo períodos identificables.
+- **L02-C UI e integración.** Páginas `/calculadoras/regalia` y `/calculadoras/vacaciones` con el sistema de diseño existente, preguntas Sí/No/No sé (el «No sé» nunca equivale a «No»), estados pendientes, no disponibles y bloqueados con mensajes en español. `projectAnnualWithChristmas` integra la regalía en la proyección anual (opción en año calendario 2026) y en el comparador (confirmación por oferta), derivada del mismo sueldo mediante un único escenario; la base ISR mensual, la proyección ordinaria, los resultados parciales y el escenario con bono no cambian. Sin confirmación la regalía sigue N/D. Catálogo, metodología y avisos actualizados.
+- **Precedencia y observaciones.** L02-OBS-01: orden de fechas (I2) antes de la cobertura de intervalos (I5); salida anterior al ingreso, cortes fuera del empleo y empleos sin días en 2026 nunca devuelven `ok`; REG-10B devuelve solo `cutoff-must-equal-exit`. L02-OBS-02: VAC-09 corregido (ingreso 2020-01-01, período 2024-01-01 → 2024-12-31) → `blocked` D-02; la redacción anterior devuelve `accrual-period-mismatch`. Detalle en [CALCULATION_SPEC §4](docs/CALCULATION_SPEC.md#implementación-l02).
+- **Conciliación de fixtures.** Ejecutables y coincidentes a RD$0.00: REG-01 a REG-22, REG-INV, REG-2027; VAC-01 a VAC-23B (VAC-09 corregido); INT-01, INT-01B, INT-02, INT-03, INT-04, INT-04B a INT-04E, INT-08 (sin línea de vacaciones), INT-09, INT-10; DATE-07 y los aniversarios de DATE-01 a DATE-04. Fuera de L02: INT-05 a INT-07 (L04), PRE, CES, HEX, NOC, BON, EMP, MIX y L03-X. No hubo discrepancias con los oráculos.
+- **Comandos.**
+  - `npm run lint`: exit 0. `npm run typecheck`: exit 0. `git diff --check`: sin errores.
+  - `npm run test` / `npm run test:coverage`: 16 archivos, 293/293 (212 previas + 81 nuevas).
+  - Cobertura de dominio (`src/domain/**`): 99.57 % sentencias, 98.24 % ramas, 100 % funciones, 100 % líneas. `domain/labor`: 99.73 / 98.71 / 100 / 100.
+  - `npm run build`: exit 0, 15 rutas estáticas, incluidas `/calculadoras/regalia` y `/calculadoras/vacaciones`.
+  - `npx playwright test --project=chromium`: 58/58 (45 previas + 13 nuevas de `tests/e2e/labor-l02.spec.ts`).
+- **Accesibilidad y capturas.** axe con `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` y `wcag22aa` sin violaciones graves ni críticas en ambas páginas, ambos temas, a 320, 375 y 1440 px; sin desbordamiento horizontal ni errores de consola. Teclado: radios nativos con flechas y anillo de foco, relleno con Enter. Capturas locales (ignoradas por Git) en `test-results/l02-screenshots/{regalia,vacaciones}-{light,dark}-{320,375,1440}.png`. No se afirma cumplimiento WCAG completo; falta la validación manual con lector de pantalla y zoom al 200 %.
+- **Privacidad.** Cálculo local; prueba E2E sin solicitudes de otro origen, sin POST ni datos en URL, sin almacenamiento salvo el tema. Las respuestas de elegibilidad de la regalía no se guardan en simulaciones (esquema v1 sin cambios).
+- **Preservado.** Nómina ordinaria, inverso, proyección parcial, ISR mensual, bloqueo de 2027, salvaguardas de doble conteo y mitigación G01-R18 (`Header.tsx`, `ToolCard.tsx` y `globals.css` sin cambios).
+- **Archivos nuevos.** `src/domain/labor/{contracts,dates,christmas,vacation,annual-christmas}.ts`, `src/domain/regulations/{labor-sources,labor-rules}.ts`, `src/components/labor/{ChoiceGroup,ChristmasQuestions,ChristmasCalculator,VacationCalculator}.tsx`, `src/components/labor/labor-messages.ts`, `src/app/calculadoras/{regalia,vacaciones}/page.tsx`, `tests/unit/labor-{christmas,vacation,annual,registry}.test.ts`, `tests/e2e/labor-l02.spec.ts`.
+- **Archivos modificados.** `src/domain/simulations/compare-offers.ts`, `src/components/calculators/SalaryProjection.tsx`, `src/components/simulators/{OfferSimulator,OfferResults}.tsx`, `src/lib/navigation.ts`, `src/app/calculadoras/page.tsx`, `src/app/metodologia/page.tsx`, `docs/{CALCULATION_SPEC,ARCHITECTURE,LABOR_L01_EVIDENCE,LABOR_L01_FIXTURES,LABOR_L01_CONTRACTS}.md`, `PROGRESS.md`, `CHANGELOG.md`.
+- **Limitaciones.** Paridad con la calculadora del Ministerio y con SUIR no verificada (D-08 pendiente). Un solo período de vacaciones; proporción posterior al primer año no calculada; terminación por otras causas `unsupported`; pronóstico solo de meses completos; regalía en proyección/comparador solo para sueldo fijo uniforme de todo 2026. Cobertura de componentes de UI laboral no medida por pruebas unitarias (cubierta por E2E). WebKit/Firefox no ejecutados.
+- **Commit sugerido.** `feat: add christmas salary and vacation calculators`
+- **Revisión independiente.** Pendiente. **Aprobación del propietario.** Pendiente.
+
+## Etapa 04 — remediación L02
+
+- **Estado.** Revisión Codex de L02: `BLOCKED` ([informe](docs/reviews/L02_CODEX_REVIEW.md), sin cambios). Remediación `READY_FOR_REVIEW`. L01 y sus políticas aprobadas no cambian. Claude Code, Sonnet 5.5, sin subagentes. Cuota restante no disponible en esta sesión.
+- **H1 — comisiones desconocidas.** El formulario solo fija las comisiones en cero con un «No» explícito. «No sé» suprime devengado, anual y saldo con un mensaje propio. Regresiones: unitaria Sí → No sé → No → Sí (20,400.00 → sin importe → 20,000.00 → 20,400.00) y E2E de la misma transición.
+- **H2 — identidad del intervalo.** Borradores y confirmaciones de cero ligados a `kind|from|to`. Un cambio de intervalo descarta solo la fila afectada, conserva las demás y nunca prorratea. Regresiones: 31 ago → 14 ago (enero–julio conservados, agosto vacío, sin importe), 14 ago → 31 ago (el parcial de 14,000.00 no se reutiliza), confirmación de cero, real → pronóstico, fecha transitoriamente inválida y relleno solo de meses completos; E2E de ida y vuelta.
+- **M1 — corte vacío frente a inválido.** `readDate` distingue `blank`, `valid` e `invalid`; `DateInput` informa `validity.badInput` mediante `onIncompleteChange` opcional. Un corte inválido suprime filas, pronóstico y resultados. Regresiones: año 10000 y fecha incompleta (unitarias y E2E en Chromium con teclado), recuperación al vaciar el campo.
+- **M2 — pares de aniversario.** `servicePeriods` devuelve pares por convención (ajustada, desbordamiento). Regresiones: contraejemplo del revisor (ingreso 2024-02-29, evaluación 2026-03-01, período 2025-02-28 → 2026-02-28) → `accrual-period-mismatch`; par inverso rechazado; ambos pares válidos del año 2 y del año 1 → 14 días; período ordinario sin cambios.
+- **M3 — simulaciones guardadas.** Aviso en el diálogo de guardado (si se respondió la regalía) y en la simulación reabierta (proyección y ofertas). Esquema v1 y guardado explícito sin cambios; E2E verifica que el registro guardado contiene solo `grossMonthly`, `horizon` y `minimum`.
+- **M4 — advertencia D-01.** `projectAnnualWithChristmas` (complete y partial) y la regalía `complete` de cada oferta llevan `warnings: ["art-219-textual-tension"]`. Se muestra junto a los importes en proyección, comparador (una vez si aplica a A y B) y calculadora. Regresiones unitarias (200,000.00) y E2E.
+- **M5 — anuncios.** La región `status` de la proyección y del comparador incluye la regalía, el total anual con regalía o el estado N/D, con el retardo existente. E2E: importe → N/D → importe al cambiar «pagos variables».
+- **B1 — vacaciones.** El componente `not-calculated` explica que la proporción posterior al primer año está fuera del alcance de esta versión. Regresiones unitaria y E2E.
+- **Comandos.**
+  - `npm run lint`: exit 0. `npm run typecheck`: exit 0. `git diff --check`: sin errores.
+  - `npm run test:coverage`: 17 archivos, 308/308 (293 previas + 15 nuevas en `labor-christmas-form`, `labor-vacation` y `labor-annual`).
+  - Cobertura de dominio (`src/domain/**`): 99.57 % sentencias, 98.25 % ramas, 100 % funciones, 100 % líneas. `domain/labor`: 99.73 / 98.73 / 100 / 100. `christmas-form.ts`: 100 / 85.36 / 100 / 100.
+  - `npm run build`: exit 0, mismas 15 rutas.
+  - `npx playwright test --project=chromium`: 64/64 (58 previas + 6 nuevas). axe `wcag22aa` sin violaciones graves ni críticas en la proyección con advertencia, el comparador con regalía N/D y el corte inválido (`aria-invalid="true"`); se repitió la auditoría de ambos temas a 320/375/1440 px.
+- **Preservado.** L02-OBS-01 y L02-OBS-02, fixtures y montos aprobados, nómina e ISR mensual, integración de fuente única, aislamiento A/B, esquema v1, procesamiento local, mitigación G01-R18, las 13 condiciones y el bloqueo de 2027.
+- **Archivos nuevos.** `src/components/labor/christmas-form.ts`, `tests/unit/labor-christmas-form.test.ts`.
+- **Archivos modificados.** `src/domain/labor/{vacation,annual-christmas,christmas}.ts`, `src/domain/simulations/compare-offers.ts`, `src/components/labor/{ChristmasCalculator,VacationCalculator}.tsx`, `src/components/labor/labor-messages.ts`, `src/components/calculators/{DateInput,SalaryProjection}.tsx`, `src/components/scenarios/SaveScenario.tsx`, `src/components/simulators/{OfferSimulator,OfferResults}.tsx`, `tests/unit/labor-{vacation,annual}.test.ts`, `tests/e2e/labor-l02.spec.ts`, `docs/CALCULATION_SPEC.md`, `PROGRESS.md`, `CHANGELOG.md`.
+- **Limitaciones.** En Chromium, una fecha a medio escribir en un campo vacío no emite eventos hasta salir del control; se detecta al perder el foco. La detección de entrada incompleta se aplicó a las fechas de la regalía, no a las de vacaciones (allí las fechas son obligatorias y un vacío ya bloquea). Lector de pantalla real, zoom al 200 %, Firefox y WebKit siguen sin verificar.
+- **Revisión independiente.** Pendiente (nueva ronda). **Aprobación del propietario.** Pendiente.
+
+## Etapa 04 — remediación L02 R2
+
+- **Estado de entrega.** `READY_FOR_REVIEW` el 2026-12-07, rama `feat/04-labor`, base `553a06e`. La revisión independiente de R1 mantuvo el bloqueo de L02 y dejó tres hallazgos parcialmente abiertos. R2 espera revisión independiente y decisión del propietario.
+- **H2.** La sincronización omitía calendarios de cero filas. Al borrar el corte volvían el cero confirmado y el saldo de RD$17,500.00. Al volver a activar un pronóstico sin salarios reales reaparecían RD$30,000.00. Las dos regresiones fallaron sobre R1 y pasan en R2. Un calendario vacío válido descarta los borradores. Una fecha transitoriamente inválida conserva el último calendario válido y un cambio que deja intervalos intactos conserva sus salarios.
+- **M1.** Chromium podía cambiar `validity.badInput` sin cambiar el valor serializado del control. La regresión falló mientras el campo conservaba el foco y el pronóstico seguía visible. R2 escucha entrada y fin de pulsación en los controles de fecha que solicitan esa validación, conserva la comprobación al salir del campo y valida las fechas con el esquema civil del dominio. Pasan las pruebas de campo incompleto antes de perder el foco, año de cinco cifras, borrado, recuperación y fechas de nómina y simuladores.
+- **M5.** El anuncio dependía solo del devengado. La regresión esperaba el saldo N/D y seguía recibiendo el devengado de RD$20,000.00. R2 anuncia los cambios del devengado, el importe anual y el saldo por separado, incluidos los N/D. La prueba verifica las transiciones de ida y vuelta del anual y del saldo con devengado constante y sin reanunciar ese importe.
+- **Pruebas.** Cuatro regresiones E2E escritas antes del cambio fallaron sobre R1 y pasaron sobre R2. `npm run lint`, `npm run typecheck`, `npm run test` (309/309), `npm run test:coverage -- --coverage.include='src/domain/**/*.ts'` (99.57 % sentencias, 98.25 % ramas, 100 % funciones, 100 % líneas), `npm run build` (15 salidas estáticas), `npm run test:e2e -- --project=chromium --retries=0` (68/68) y `git diff --check` pasaron. L02-OBS-01 y L02-OBS-02 pasaron 10/10 pruebas focalizadas.
+- **Preservado.** H1, M2, M3, M4 y B1, las fuentes y fixtures aprobados, las fórmulas de nómina e ISR, el esquema v1, el procesamiento local, la mitigación G01-R18, el bloqueo de 2027 y las 13 condiciones posteriores.
+- **Archivos.** `DateInput.tsx`, `ChristmasCalculator.tsx`, `christmas-form.ts`, `labor-l02.spec.ts`, `labor-christmas-form.test.ts`, `CALCULATION_SPEC.md`, `CHANGELOG.md` y este registro. Capturas Chromium en `test-results/l02-screenshots/`. Lector de pantalla real, zoom nativo al 200 %, Firefox y WebKit siguen sin verificar.
+- **Commit sugerido.** `fix: complete regalía form and announcement regressions`.
+- **Pulido visual de regalía.** «Rellenar meses» mide 48 px como el campo. Chromium confirmó la alineación a 768 y 1440 px y el apilado a ancho completo a 320 y 375 px. El foco visible con Tab y la activación con Enter funcionaron en los cuatro anchos. Lint, typecheck, build y 23/23 regresiones Chromium de L02 completados. Capturas antes y después en `test-results/regalia-fill-alignment/`.
+
+## Stage 04 — L02 R2 closure
+
+- **Owner decision (2026-12-07).** L02 R2 `APPROVED` following AGY's independent `PASS WITH OBSERVATIONS` as communicated by the owner. The earlier review and remediation records above preserve the state at each round. The project has no separate AGY R2 report file to cite.
+- **“Rellenar meses” verification.** The adjustment is consistent with presentation-only source inspection and the saved before/after Chromium captures. The grid/subgrid, sizing and alignment are CSS classes on the group, field wrapper and button. Existing labels, disabled predicate, onClick and `fillFullMonths` contract are intact. The component predates Git tracking on this branch, so the exact pre-adjustment source is unavailable for a literal Git comparison. Reviewed saved 768 px before/after and 320 px after captures. The visual follow-up above records 320, 375, 768 and 1440 px and 23/23 Chromium L02 tests.
+- **Fresh component probes.** Vitest/jsdom 2/2 against an isolated copy of the current component. Tab/Enter and pointer activate the same handler. Invalid amount disables the action. Full actual and forecast months populate, a partial-month draft retains its amount, and the actual/annual figures reconcile to RD$20,000.00 and RD$30,000.00. The probes provide interaction evidence. Saved Chromium captures provide layout evidence.
+- **Fresh gates (Node 26.13.0).** `npm run lint`, `npm run typecheck`, `npm run test` and `npm run test:coverage -- --coverage.include='src/domain/**/*.ts'` exited 0. Vitest and coverage each passed 309/309 in 17 files. Domain coverage 99.57% statements, 98.25% branches, 100% functions and 100% lines. Vitest emitted the existing Vite config loader warning. `npm run build` exited 1 before compilation completed because Turbopack could not bind a port (`EPERM`), including the execution-permission retry. The `npm run build -- --webpack` fallback exited 1 while Next parsed TypeScript `--showConfig`; standalone typecheck passed. `npm run test:e2e -- --project=chromium --retries=0` exited 1 before tests when its server failed to start. A direct Chromium probe also failed on a restricted socket operation. The prior production build and Chromium counts above are historical. Fresh build and real-browser execution remain unverified in this session.
+- **Remaining L06/G04 verification.** Live Ministerio calculator parity and SUIR remain unverified. D-08 still requires an owner decision on fallback evidence. Manual screen reader and native zoom at 200%, Firefox/WebKit and stage-wide regression/accessibility remain pending. The fiscal engine, 2027 block, privacy, schema v1, prior approvals and historical reviews are preserved.
+
+## Stage 04 — L03 pre-implementation
+
+- **State.** `READY_FOR_REVIEW` for AGY. Implementation remains gated. Branch `feat/04-labor`, HEAD/baseline `553a06e`, 2026-12-07. Codex / GPT-6.2 Sol / High as assigned by the owner. Preparation role.
+- **IDs.** C-L03-01 through C-L03-05 have proposed contract dispositions. D-06 and the cesantía portion of D-02 await the owner's decision after AGY review. Retain all four cesantía boundary exclusions and the insufficient-notice exclusion. The approved L02 vacation exclusion is preserved.
+- **Evidence and deliverables.** New [preparation dossier](docs/LABOR_L03_PREPARATION.md) and [fixtures](docs/LABOR_L03_FIXTURES.md). Updated this record, `CHANGELOG.md`, `docs/CALCULATION_SPEC.md` and the three L01 reference documents. Targeted sources include CT arts. 75–86, Ley 135-11 art. 8, Ley 187-07 arts. 1–2 and the cited SCJ/TC judgments. The independent Python Decimal oracle and civil-date checks ran against the documented inputs. The 57 acceptance cases specify expected results for implementation. No L03 executable tests exist yet.
+- **Integrity and next gate.** Scoped `git diff --check` and whitespace checks for the five edited/new untracked labor documents passed. Whole-tree `git diff --check 553a06e` reports pre-existing trailing Markdown whitespace at `AGENT_STRATEGY.md:4`; its hash matches the session start. Session comparison verified hashes for source, tests, dependencies, prompts, instructions and archived reviews. No Git writes, app changes or deployment. The eight L04/L05 blockers and L06/G04 requirements remain open. Stop for independent AGY review and owner decision before implementation.
+- **Suggested commit.** `docs: record L02 approval and prepare L03 contracts`.
+
+## Stage 04 — L03 owner decisions and contract closure
+
+- **2026-12-07.** The owner approved L03 preparation after AGY's `PASS WITH OBSERVATIONS` and authorized L03 implementation. D-06 covers lawful employer `desahucio`; the cesantía part of D-02 excludes the four unresolved art. 80 boundaries. C-L03-05 excludes insufficient/unverified notice. L03-AUD-M1, M2 and M3 are mandatory. L03-AUD-L1 is incorporated in the contract and acceptance cases. [Independent audit](docs/reviews/L03_AGY_PREPARATION_REVIEW.md)
+- **L02 outstanding checks closed by AGY.** Independent L02 verdict `PASS`: lint and typecheck passed, Vitest 309/309, production build 15 static outputs, full Chromium 68/68 and separate “Rellenar meses” Chromium probe 13/13 across two themes and 320, 375, 768 and 1440 px. An observed warm-cache Turbopack panic was non-fatal and remains an L06/G04 monitoring item (L03-AUD-L2). Historical limitations from the earlier Codex run are retained as session evidence. L06/G04 official comparisons, manual screen-reader speech, native 200% zoom, Firefox and WebKit remain pending.
+
+## Stage 04 — L03 implementation
+
+- **Handoff.** `READY_FOR_REVIEW` on 2026-12-07, `feat/04-labor`, HEAD/baseline `553a06e`. Codex / GPT-6.2 Sol / High as assigned. Independent AGY review under Audit Standard v1.1 and owner approval remain pending for implementation.
+- **Delivery.** `/calculadoras/prestaciones` covers ordinary private nonsectorized indefinite employment ending by a confirmed, lawful and undisputed employer `desahucio` in 2026. Calculates omitted/sufficient preaviso, cesantía and three acquired-rights lines through L02. Credits are scoped to one right and period. An unresolved line withholds the full pending total. The form clears payment confirmations on edits to eligibility or entitlement inputs. It only keeps applicable real earnings on a changed exit date and clears them on a replaced employment start or empty valid schedule.
+- **Excluded.** Protected/disputed or unconfirmed cases, complex settlement and pre-1992 history, the four art. 80 overlaps and insufficient, unverified, cross-band or special notice. No variable-pay indemnity valuation, post-first-year vacation proportion, multi-period vacation cash compensation, ordinary wages, late penalties, reassessed 2027 amounts or net settlement. [Owner decisions and primary sources](docs/LABOR_L03_PREPARATION.md)
+- **Test-first evidence.** Contract and fixture changes preceded code. The new Vitest suite failed before the L03 entry point existed. A later M2 regression demonstrated that a missing regalía month could suppress otherwise valid contrary salary evidence. It failed before the correction and passed after it, including disjoint slices, duplicate-date protection and unrelated periods. The executable matrix covers the 57 original case IDs plus the audit additions. [Fixtures and acceptance matrix](docs/LABOR_L03_FIXTURES.md)
+- **Independent amounts.** Python Decimal (60 digits, half-up) and stdlib civil dates ran without application imports. The SHORT fixture reconciled to RD$64,062.11, the payment mix to RD$34,196.18, and MIX to RD$147,114.98. Cent-level rounding, leap/month-end dates and all tested neighboring brackets matched the acceptance fixtures. Full L02 and payroll/simulator regressions passed.
+- **Final quality gates (Node 26.13.0).** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run test:coverage -- --coverage.include='src/domain/**/*.ts' --coverage.reporter=text`, `npm run build`, `npm run test:e2e -- --project=chromium --retries=0` and `git diff --check` exited 0. Vitest 364/364 in 18 files (55 new L03 domain tests). Domain coverage 99.24% statements, 97.46% branches, 100% functions and 99.76% lines. Turbopack generated 16 static outputs, including the new route. Chromium 75/75 (7 new L03 cases). Vitest logged the existing config-loader warning. The final build completed cleanly after the earlier cache was regenerated.
+- **Browser evidence.** Chromium verified local-only processing, reset/reload and route remount, loss of stale payment confirmations, exact balances and partial labeling, keyboard/visible focus, invalid dates and result announcements. Axe WCAG 2.2 AA reported no serious or critical findings in two themes at 320/375/768/1440 px with reduced motion and zero horizontal overflow. Captures and logs were local audit artifacts outside the published repository. L06/G04 retain D-08/official calculator and SUIR parity, actual screen-reader speech, native 200% zoom, Firefox and WebKit.
+- **Inventory.** New `src/app/calculadoras/prestaciones/page.tsx`; `src/domain/labor/termination{,-input,-result,-indemnities,-payments}.ts`; `src/components/labor/{TerminationCalculator,TerminationFields,TerminationPayments,TerminationResults}.tsx` and `termination-form.ts`; `tests/unit/labor-termination.test.ts` and `tests/e2e/labor-l03.spec.ts`. Updated the catalog and methodology pages, `src/lib/navigation.ts`, regulations `labor-rules.ts` and `labor-sources.ts`, this record, `CHANGELOG.md`, `docs/CALCULATION_SPEC.md`, the L03 contract/fixtures and L01 cross-references.
+- **Integrity.** `git diff --check 553a06e` and new-file whitespace checks passed. Hash comparison against the session start verified historical reviews, L02 calculators and domain, the fiscal engine, schema v1, dependencies and G01-R18 files. L01/L02 and G01–G03 approvals and all eight L04/L05 blockers are preserved. No Git writes or deployment. Suggested commit `feat: estimate employment termination benefits`.
+
+## Stage 04 — L03 R1 remediation
+
+- **Handoff.** `READY_FOR_REVIEW` on 2026-12-07, branch `feat/04-labor`, HEAD `553a06e`. Implementer assignment Codex / GPT-6.2 Sol / High. The pre-remediation baseline is the intentional uncommitted Stage 04 working tree. [Independent implementation audit and blocked verdict](docs/reviews/L03_AGY_IMPLEMENTATION_REVIEW.md)
+- **L03-IMPL-M1 and M2.** Different fixed ordinary monthly rates at exit invalidate the indemnities that use the salary base. Statutory zeros and independently valid components survive. Unknown earnings retain the separate unclassified variable-pay declaration. The domain invalidates dependent indemnities and gives regalía an unavailable reason without requiring a hidden schedule.
+- **L03-IMPL-M3 and M4.** Invalid payment or salary entries cannot submit as unknown. Invalid submissions clear stale totals and announce «Hay datos por corregir.». The error adapter resolves the domain credit index through the submitted credit ID and component, maps sums to their contributing amounts and associates date, vacation-day and earnings errors with their controls. Chromium verified visible inline errors, accessible descriptions, expanded sections, keyboard focus, correction and removal. [Adapter tests](tests/unit/labor-termination-form.test.ts) · [Chromium tests](tests/e2e/labor-l03.spec.ts)
+- **L03-IMPL-L1(a–c).** Both ordinary salary and commissions are excluded as evidence when their row contradicts a zero confirmation. Incomplete commissions affect the result only in applicable actual intervals, including when ordinary earnings for the same row are missing. The 19 adapter tests exercise form mapping without invoking the domain engine.
+- **RED/GREEN.** The same initial tests produced 20 unit failures and six Chromium failures against the unmodified application baseline, then 78/78 unit and 6/6 Chromium passes after the correction. Supplemental RED/GREEN probes recorded an intermediate incomplete-commission regression and an earnings-row error association regression and verified both fixes. The evidence package holds the commands, exit codes, source overlays, screenshots and SHA-256 manifest outside the publication set. [L03 R1 evidence inventory](docs/LABOR_G04_ARCHIVE.md#repository-local-evidence)
+- **Final gates (Node 26.13.0, npm 11.20.0).** Lint, typecheck, full unit suite (391/391 in 19 files, including 63 L03 domain and 19 adapter tests), production build (16 static outputs), Chromium (82/82, zero retries) and Git whitespace checks passed. Domain coverage was 99.43% statements, 97.82% branches, 100% functions and 99.88% lines. Isolated `termination-form.ts` coverage was 87.41%, 75.49%, 92.30% and 96.55% respectively. The sandboxed Turbopack production attempt failed on port access. A fresh generated cache and localhost-authorized runs completed the baseline and final builds. Vitest retained its existing config loader warning.
+- **Integrity and scope.** The working-tree hash comparison found changes only in L03 source, tests and the handoff/contracts. L02 standalone, fiscal code, schema v1, explicit saving, local-only processing, 2027 coverage and L04/L05 blockers remain governed by their existing contracts. Protected files and historical reviews matched the session baseline. No Git writes or deployment.
+- **Remaining review.** The seven new Chromium cases use black-box assertions on the production route. Focused independent AGY closure and owner approval remain pending. Native screen-reader speech, native zoom at 200%, Firefox/WebKit, D-08 and official calculator/SUIR comparison remain with L06/G04. Suggested commit `fix: remediate L03 termination validation and error mapping`.
+
+## Stage 04 — L03 R1 owner approval
+
+- **2026-12-07.** The owner explicitly approved L03 R1 under AGY's focused `PASS WITH OBSERVATIONS`. L03 is **`APPROVED`**. The audit closed `L03-IMPL-M1` through `M4` and `L1`; the reported gates included 391/391 units and 82/82 zero-retry Chromium tests. Prior closure and RED/GREEN logs remain historical evidence. The local archive `tmp/l03-r1-evidence/SHA256SUMS` independently reported 60 files in AGY's review and passed its integrity check in this preparation session. [R1 audit](docs/reviews/L03_AGY_R1_REVIEW.md)
+- **L06/G04.** Live Ministerio/SUIR parity and D-08, manual screen-reader speech, native 200% zoom, Firefox/WebKit and stage-wide regression/accessibility remain pending. AGY's low-risk uncovered fallback branches in `termination-form.ts` remain observations. [R1 evidence and limitations](docs/reviews/L03_AGY_R1_REVIEW.md#8-repository-integrity-remaining-limitations--evidence-index)
+
+## Stage 04 — L04 pre-implementation
+
+- **2026-12-07 · Handoff.** Documentation and research on `feat/04-labor`, HEAD `553a06e`, from the existing intentional working tree. Assignment was Codex / GPT-6.2 Sol / High. Preparation `READY_FOR_REVIEW`; implementation `BLOCKED` pending AGY review and owner adoption of P-L04-01 through P-L04-04.
+- **C-L04-01–04.** Proposed default Saturday-noon interval and a complete documented workweek or internally reconciled preclassification. Excluded scheduled ordinary time past 68 hours; the Decimal breakdown reconciles both historical HEXD-04 gross figures. Default Sunday HEXD-07 is a weekly-rest case; INT-05 depends on independent paid receipt evidence for the covered N04 direct month. For bonificación, require 2026 fiscal overlap, supported eligibility and internally consistent company data to calculate positive allocations. Distinguish cap, gross, worker INFOTEP, ISR and net; 2027 ISR/net N/D. [Decision matrix and primary sources](docs/LABOR_L04_PREPARATION.md)
+- **Evidence.** G.O. versions of CT and Decreto 258-93, SCJ judgments, DGII guidance, direct official Ley 116-80 and the published 2026 holiday announcement index. The full Ministerio calendar should be checked independently before freezing the registry. Live calculator/help and SUIR operations were unavailable. The matrix walks 90 boundary and adversarial cases through expected states and includes dedicated financial form-adapter tests and durable RED/GREEN instructions. The extracted Python oracle passed 70 monetary, 16 civil time/date and 3 Fraction cross-checks. L04 feature tests and browser evidence await implementation. [Fixtures, command and exact expectations](docs/LABOR_L04_FIXTURES.md)
+- **Baseline quality.** Node 26.13.0 / npm 11.20.0. `npm run lint`, `npm run typecheck`, `npm run test` exited 0 (19 files, 391 tests). `npm run build` exited 1 on Turbopack's local CSS-worker port bind (`Operation not permitted`), including with a local-bind permission request. `npm run build -- --webpack` exited 1 because Next.js could not parse TypeScript's `--showConfig` output. Existing build and Chromium results in the approved L03 R1 review remain the historical evidence. No new L04 route exists for E2E, coverage or captures.
+- **Files and scope.** New `docs/LABOR_L04_PREPARATION.md` and `docs/LABOR_L04_FIXTURES.md`. Updated this record, `CHANGELOG.md`, `docs/CALCULATION_SPEC.md`, `docs/TEST_PLAN.md` and the three L01 reference documents. No application or test source, dependencies, Git state, reviews, or deployment changed. The prior approvals, fiscal engine, G01-R18, schema v1, explicit saving, local privacy and 2027 payroll/combined block remain intact. All four L05 blockers, D-05, D-08 and L06/G04 limitations remain pending. `git diff --check`, `git diff --check 553a06e` and untracked whitespace checks passed. Hashes matched the session baseline for all 165 pre-existing files outside the seven documentation edits.
+- **Handoff.** Independent AGY pre-implementation evidence/contract review, followed by owner decision. Suggested commit `docs: record L03 approval and prepare L04 contracts`.
+
+## Stage 04 — L04 owner decisions and implementation
+
+- The owner approved L04 preparation under AGY’s `PASS WITH OBSERVATIONS`, adopted P-L04-01 through P-L04-04, and made L04-AUD-M1–M4 and L1(a–d) mandatory. AGY reconciled the 12 observed holidays and ran all baseline gates. [Independent audit](docs/reviews/L04_AGY_PREPARATION_REVIEW.md) · [Contract amendments](docs/LABOR_L04_PREPARATION.md) · [Amended fixtures](docs/LABOR_L04_FIXTURES.md#mandatory-audit-additions)
+- Implementation started on `feat/04-labor` at `553a06e`, with intentional Stage 04 changes. Internal blocks are A (working time), B (bonificación), C (paid overtime and final quality gates). D-05/D-08, all four L05 blockers and L06/G04 verification remain pending.
+- **L04-A implemented.** Default Saturday-noon workweek, reviewed 2026 holiday registry, detailed template with explicit confirmation and exceptions, exact preclassified bounds (M2), full ordinary day before excess (M1), narrow ordinary-after-68 exclusion, pure ordinary night tool, and separate base/premium/gross lines. Added `/calculadoras/horas-extra`. Focused Vitest recorded 23 assertion failures against pre-implementation entry points and 23 passes with the same expectations. Block B follows.
+- **L04-B implemented.** Added `/calculadoras/bonificacion` with a first-class cap-only path, verified allocation, distinct unknown/confirmed-zero/rounded-zero states and separate worker INFOTEP. M4 covers sub-cent cap, cap-only before close after an eligible exit, and nonpositive-profit payment-date rejection. L1 covers December salary after a fixed raise, withholding cent boundaries and individual rounding disclosure. Focused Vitest passed 22 tests. Block C follows.
+- **L04-C integrated.** Added a volatile receipt form in the N04 direct salary route. It validates the full existing and prospective payroll, then changes only `paid-overtime` with explicit acceptance. The receipt, confirmations and provenance are held locally in memory. Focused Vitest recorded 8 expectation failures before the adapter and 8 passes with it. Final browser and coverage verification in progress.
+
+### Stage 04 — L04 implementation verification
+
+**`BLOCKED` at the final production/browser gate.** Blocks A–C are implemented and available for review. AGY implementation review remains pending. No L04 checkpoint approval was recorded.
+
+| Condition | Implementation evidence and remaining verification |
+|---|---|
+| C-L04-01 | `working-time.ts` and the `horas-extra` route enforce the complete default week, 12 verified holidays, exact intervals and documented preclassification. M1 rejects a same-day extension after partial ordinary work. M2 rejects both impossible tail profiles and the closed-Saturday contradiction. W/H domain and adapter suites pass. |
+| C-L04-02 | The 68-hour neighboring-second/minute cases and narrow `ordinary-after-68` exclusion pass. The standalone night shift checks actual overlap before shift scope (L1b). Overtime rounded zero and the 51-week coverage disclosure address L1a/d. HEXD-04's alternate totals remain arithmetic references. |
+| C-L04-03 | Sunday HEXD-07 remains separate from the verified receipt behind INT-05. N04 direct receipt tests verify one replacement, complete proposed-pay validation, union overflow and malformed or unconfirmed unrelated fields (M3). The rendered DOM probe verifies edit/revert staleness, single application, and month-change removal after equivalent display formatting. Production lifecycle/browser tests remain pending. |
+| C-L04-04 | The `bonificacion` route distinguishes a maximum cap from gross, INFOTEP, and net. M4 verifies the zero-rounded positive raw cap, cap-only after a covered exit before close, and rejected payment dates with nonpositive profits. L1a/c/d cover the INFOTEP half-cent threshold, fixed December wage after a raise and individual rounding. ISR/net stay N/D. |
+
+- **Test-first evidence.** Replayed unchanged final focused assertions against provisional entry points in an isolated copy. A 41 RED/41 GREEN, B 36/36, C 9/9. The RED builds reach assertions and contain no import or compilation failure. Three additional rendered-DOM tests cover labelled errors, focus, clearing stale amounts, cap-only and local receipt lifecycle. Fixtures and obligations are in [LABOR_L04_FIXTURES.md](docs/LABOR_L04_FIXTURES.md). The independent Python replay passed 70 Decimal, 16 civil time/date and 3 Fraction checks, plus 7 new audit-boundary Decimal checks.
+- **Gates.** Node 26.13.0 and npm 11.20.0. `npm run lint` and `npm run typecheck` exited 0. `npm run test` passed 480/480 in 25 suites. Exact domain coverage was **99.20% statements, 98.07% branches, 100% functions, 99.75% lines**. Adapter-only coverage (statements / branches / functions / lines): working time **96.92 / 92.59 / 100 / 100%**, profit sharing **93.93 / 90.90 / 100 / 98.21%**, paid-overtime transfer **98.43 / 93.50 / 100 / 100%** (20 tests).
+- **Production and browser.** Default `npm run build` exited 1 with Turbopack's Geist CSS-worker port bind `Operation not permitted` under both the default and local-bind permission runs. Webpack exited 1 on TypeScript `--showConfig` parsing. The full `npm run test:e2e -- --project=chromium --retries=0` exited 1 before running tests because the production server could not find a build. Discovery lists 86 Chromium tests, including four L04 cases covering M3, keyboard and stale inputs, both themes and 320–1440px, WCAG 2.2 AA axe, and privacy. Production browser results and screenshots remain unverified. Logs and exact commands are retained below.
+- **Inventory.** New routes `src/app/calculadoras/{horas-extra,bonificacion}/page.tsx`; new UI `src/components/labor/{L04Fields,WorkingTimeCalculator,ProfitSharingCalculator}.tsx` and `{working-time-form,profit-sharing-form}.ts`; new receipt UI/adapter `src/components/calculators/{PaidOvertimeTransfer.tsx,paid-overtime-form.ts}`; new domain `src/domain/labor/{l04-contracts,working-time,profit-sharing}.ts` and `src/domain/regulations/l04-rules.ts`; six new `tests/unit/labor-l04-*` files and `tests/e2e/labor-l04.spec.ts`. Updated the existing calculator catalog and salary pages, methodology, salary form component, navigation, the two L04 dossiers, calculation spec, changelog and this record.
+- **Integrity and handoff.** The session inventory confirms protected fiscal formulas, schema v1, G01-R18, dependency files and historical reviews match their starting hashes. L03 R1 archive integrity passed. `git diff --check`, baseline diff and new-file whitespace checks passed. No Git writes or deployment. The evidence package is `tmp/l04-implementation/` with replay instructions and SHA-256 manifest. D-05, D-08, the four L05 blockers and L06/G04 limitations remain pending. Suggested commit `feat: add 2026 overtime and profit sharing calculators`.
+
+### Stage 04 — L04 recovery and implementation handoff
+
+**2026-12-17 · `feat/04-labor` · base `553a06e` · `READY_FOR_REVIEW`.** L04-A (working time), L04-B (bonificación) and L04-C (N04 receipt transfer and integrated verification) are implemented. All three implementations, the approved L01–L03 work and four L04 browser tests were already in the recovered tree. The independent AGY implementation audit and owner decision are pending.
+
+| IDs | Verified implementation evidence |
+|---|---|
+| C-L04-01 / P-L04-01 / M1 | The 8/44 schedule template requires confirmation. A partial ordinary day followed by a later extension yields `schedule-deviation`. Chromium also exercises a valid ordinary night shift, actual holiday overlap at midnight and no-night confirmation after an invalid hidden wage (H11/H13/A02/A08). |
+| C-L04-02 / P-L04-02 / M2 / L1(a,b,d) | Unit tests cover neighboring seconds and minutes at 68 hours, the narrow ordinary-tail exclusion, the three impossible preclassified profiles, and a positive overtime amount rounded to zero. H13 now specifies that a short or mixed shift ending at midnight does not overlap the holiday. The page discloses the 51 full covered weeks. |
+| C-L04-03 / P-L04-03 / M3 | Unit and Chromium tests apply one live receipt and reject a stale preview, union-dues overflow, malformed commission and unconfirmed incentive. Chromium confirms that back-navigation clears the receipt and a month change removes the imported amount. Repeated receipt entry leaves the direct net at RD$46,274.45. I11/I14 keep the ordinary 2026 projection at RD$542,292.00 and 2027 payroll unavailable. The independent actual-month fixture totals RD$601,274.65 gross once. |
+| C-L04-04 / P-L04-04 / M4 / L1(a,c,d) | Tests distinguish the cap, unknown/confirmed/rounded zero, early-exit cap before close and a contradictory payment date with nonpositive profit. The December fixed-wage case and INFOTEP cent boundary pass. The UI discloses company rounding residuals, keeps ISR/net N/D, and preserves a verified cap when the company aggregate has malformed active fields (A06/B24). |
+
+- **Changes during recovery.** Fixed two L04 form defects and added their unit/component regressions. Added two Chromium cases for ordinary night work and the annual projection boundary. Corrected the L04 navigation waits and theme checks, and made the L02 browser selector distinguish visible feedback from its live-region copy. No approved L01–L03 application contract, payroll formula, dependency or storage schema changed during recovery.
+- **Fresh automated gates.** Node 26.13.0, npm 11.20.0. Lint and typecheck exited 0. Vitest passed **482/482 in 25 suites**. Domain coverage was **99.20 / 98.07 / 100 / 99.75%** (statements / branches / functions / lines). Dedicated adapters passed **21/21 in 3 suites**, with combined coverage **96.41 / 92.27 / 100 / 99.35%**. npm audit reported zero advisories. The final default Turbopack build exited 1 on the Geist CSS worker port bind (`Operation not permitted`). The webpack production build passed with **18/18 static outputs** and its production server supported Chromium.
+- **Browser gates.** **88/88 Chromium tests**, including six L04 cases, with zero retries. The L04 responsive probe ran 24 overflow checks at widths 320, 375, 768 and 1440 px, 12 axe scans with zero serious or critical findings, and saved 12 distinct light/dark captures. It also checked privacy and browser errors. The first recovered run had 84/86 passes. Its two failures were caused by selector ambiguity and a missing navigation wait. A separate theme probe reproduced that changing media preference after load left the application theme unchanged. The final proof uses the theme control and asserts the applied theme.
+- **Replay and integrity.** Replayed the original acceptance payloads against the archived provisional implementations and the initial recovered implementations in disposable copies: A **41 RED / 41 GREEN**, B **36 / 36**, C **9 / 9**. Both recovery defect assertions failed on the recovered source and passed on the corrected source. Replayed **70 Decimal**, **16 civil date/time**, **3 Fraction** and **7 audit-boundary** checks. The original archive's referenced manifest and inventory were missing at start. A new SHA-256 manifest seals the observed original files. The local recovery package holds logs, inventory, checksums, reproduction commands and screenshots. [Recovery evidence inventory](docs/LABOR_L04_ARCHIVE.md) The L03 R1 archive verified **60/60** checksums.
+- **Handoff.** AGY can audit this same working tree, including its untracked files. L05 remains blocked under C-L05-01 through C-L05-04. D-05, D-08, official Ministerio/SUIR parity, manual speech and native 200% zoom, Firefox/WebKit and remaining L06/G04 verification are open. No Git writes or deployment. Suggested commit `feat: add 2026 overtime and profit sharing calculators`.
+
+### Stage 04 — L04 formal owner closure
+
+**2026-12-17 · L04-A, L04-B and L04-C `APPROVED` by the owner.** The owner confirmed successful manual visual and responsive verification and accepted all three non-blocking observations and the deferred checkpoints. AGY’s independent implementation verdict remains **`PASS WITH OBSERVATIONS`**. AGY recorded 482/482 unit tests, 88/88 zero-retry Chromium tests against Turbopack, 16/16 independent browser probes, and 18/18 static outputs from both production builds. The earlier recovery-only Turbopack restriction remains in the historical log. [Independent implementation review](docs/reviews/L04_AGY_IMPLEMENTATION_REVIEW.md)
+
+| Observation | Owner disposition |
+|---|---|
+| L04-IMPL-L1 | Accepted with documented reconstructed RED/GREEN provenance. Recovery replayed the archived provisional entry points and preserved the original assertion logs. Recovery-generated checksums identify the observed artifacts and date from recovery. |
+| L04-IMPL-L2 | Accepted and deferred to L06 for targeted defensive-branch tests in the working-time, bonificación and paid-overtime form adapters. AGY measured 92.27% combined adapter branch coverage and 98.07% domain branch coverage. |
+| L04-IMPL-L3 | Resolved by synchronizing the current summary and Stage 04 status table with the owner decision, independent verdict and remaining checkpoints. |
+
+- **Evidence retention.** The owner chose to retain recovery and independent audit evidence in an owner-controlled archive outside the repository. The recovery directory and original overlays remain in place. The inventory distinguishes locally verified files from the scratch artifacts identified by AGY. [Archive inventory and instructions](docs/LABOR_L04_ARCHIVE.md)
+- **Deferred checkpoints.** C-L05-01 through C-L05-04, D-05 and D-08 remain unresolved. Official Ministerio/SUIR parity, native screen-reader speech, native 200% zoom and the Firefox/WebKit runs remain with L06/G04. Stage 04 continues with L05 preparation only.
+
+### Stage 04 — L05 preparation handoff
+
+**2026-12-17 · `feat/04-labor` · base `553a06e`.** L05 preparation is `READY_FOR_REVIEW` for AGY. Implementation remains `BLOCKED`. The owner authorized preparation only. The dossier records the proposed owner decisions `P-L05-01..04`. No production or test code changes.
+
+- **Deliverables.** [L05 preparation dossier](docs/LABOR_L05_PREPARATION.md) and [independent fixtures](docs/LABOR_L05_FIXTURES.md) cover monthly employer cost, statutory incidence and rate periods, the reported SRL premium, the separate L02 provision, verified calendar-month overtime for projection and offer comparison, privacy and v1 persistence boundaries.
+- **Source findings.** Verified the 2026 ceiling periods against TSS Res. 01-2025 and the four-SMN predecessor rule in CNSS Res. 151-10. The fixed-salary basis avoids the scope difference between the INFOTEP statute and SUIR guidance for commissions. For SRL, the official gazette date and June notice establish a regulatory transition and do not establish the first billing month or the applicable employer rate. The proposal leaves May and June regime attribution unresolved and uses a confirmed total rate separately. The technical band, monthly attribution and exact covered integrations await independent review and owner decisions.
+- **Verification.** The embedded Python oracle passed **52 assertions** (39 employer amounts/bases, 4 provision, 6 N04/annual and 3 rational cross-checks). Tracked whitespace checks, new document whitespace and relative-link checks, archive script syntax and recovery/implementation checksums passed. Runtime regressions and the L04 implementation audit were not rerun for documentation-only preparation. Historical AGY records, application source, tests and dependencies matched their session-entry hashes.
+- **Blocking conditions and handoff.** C-L05-01 through C-L05-04 and D-05 remain unresolved. D-08 and official Ministerio/SUIR parity remain at G04. Manual assistive technology, native 200% zoom, Firefox/WebKit and L04-IMPL-L2 remain deferred. AGY should independently challenge the source eligibility limits, proposed SRL attribution and fixture calculations before owner decisions and any L05 implementation authorization. G04 and Stage 05 have not started.
+
+### Stage 04 — L05 owner authorization
+
+**2026-12-17 · `feat/04-labor` · base `553a06e` · `IN_PROGRESS`.** The owner adopted P-L05-01..04 with L05-AUD-M1..M3 and L1(a–b), following AGY’s unchanged preparation verdict `PASS WITH OBSERVATIONS`. C-L05-01..03 have adopted bounded implementation contracts. C-L05-04 requires executable transition and range evidence. D-05 adopts employer-and-month confirmation with an inclusive technical band of 1.00%–1.60%; the operational SUIR billing effective month remains unverified. D-08 and all previously deferred validation outside L05 remain open. [Authorized contracts and traceability](docs/LABOR_L05_PREPARATION.md) · [Independent review](docs/reviews/L05_AGY_PREPARATION_REVIEW.md)
+
+### Stage 04 — L05 implementation handoff
+
+**2026-12-17 · `feat/04-labor` · base `553a06e` · `READY_FOR_REVIEW`.** Owner adoption and authorization are recorded above. The historical preparation verdict remains `PASS WITH OBSERVATIONS`. This is the implementation handoff. Independent AGY implementation review and formal owner approval are pending.
+
+| Work package and IDs | Implemented and verified |
+|---|---|
+| L05-A · P-L05-01/02, C-L05-01/02/04, D-05, L05-AUD-M1, M2(a,c), L1(b) | New employer-cost route, versioned rates and exact fixed-payroll estimates for 2026. E/V fixtures verify employee/employer separation, January and February caps and neighbors, positive-to-zero flags, non-profit exclusion and SRL confirmation. Legal labels are January–April 548-03, May transition, June–December 287-26. N/D without a confirmed rate and operational SUIR billing uncertainty across May–December are visible. February RD$50,000.00 at 1.10% yields employer contributions RD$8,145.00, total cost RD$58,145.00 and employee net RD$45,191.00. |
+| L05-B · P-L05-03/04, C-L05-03, L05-AUD-M2(b,c), M3, L1(a) | P fixtures reuse the L02 entitlement and allocate cumulative cent differences with zero residual. RD$50,000.00 gives RD$4,166.67 in January and RD$4,166.66 in February; RD$0.01 produces one cent in June. I/F fixtures enforce the exact closed-month predicate, verified receipt month and January–February caps. A single verified Feb receipt of RD$1,274.65 contributes once. The complete synthetic actual-year net is RD$543,375.45 versus the ordinary RD$542,292.00. Chromium verifies A/B isolation, invalid-row isolation, shared-scope clearing, minimum edits, actual-row remount on both saved consumers and no storage of receipt data. Existing formula modules, statutory registry for N04, schema v1 and all prior test sources are preserved. L04 direct transfer calls the same predicates moved to a shared module with its existing semantics verified. |
+| L05-C · C-L05-04, F03–F05 | Full production gates passed. Accepted transition, below-floor, jurisdictional scope and isolation cases are executable. C-L05-01..04 and D-05 are addressed within the adopted scope for review. This does not resolve the operational billing calendar or official parity. |
+
+- **Quality gates.** Node 26.13.0, npm 11.20.0. Lint and typecheck exited 0. Unit/integration **532/532 across 27 suites**. Domain coverage **98.79% statements (1,633/1,653), 97.56% branches (1,484/1,521), 100% functions (288/288), 99.46% lines (1,303/1,310)**. Focused adapters and retained transfer regression **59/59 across three suites**; L05 adapter coverage **100 / 97.56 / 100 / 100%**. Default Next.js 16.5.0 Turbopack passed with **19/19 static outputs**. Chromium production **92/92 with zero retries**, including four L05 cases, **24 overflow checks**, **12 axe scans** with zero serious or critical findings and **12 captures**. npm audit reported zero advisories. The first full browser pass had 82/92 passes: new accessible markup and a source link caused selector ambiguity. The final application and scoped new assertions resolved those collisions without editing prior tests.
+- **Independent arithmetic and RED/GREEN.** The Decimal/Fraction oracle passed **64 assertions** (48 employer/base, 5 provision, 8 payroll/annual, 3 rational). Initial A/B test runs stopped at missing imports before the new entry points existed. The exact date-shape and open-month regressions reproduced two assertion failures and passed after correction. The disposable overlay replay reproduced **2 RED / 2 GREEN** on the same assertions. The local evidence package holds the replay commands and manifest. [L05 evidence inventory](docs/LABOR_L05_ARCHIVE.md)
+- **Repository integrity.** No staged paths. HEAD, main and origin/main are `553a06e`. Prior review reports, scenario schema, payroll engine and dependency manifests match session-entry hashes. The local L05 evidence package holds the complete list of new and modified files. Tracked and untracked whitespace checks passed.
+- **Deferred.** D-08, official Ministerio/SUIR parity, the operational SRL billing effective month, native screen-reader speech, native 200% zoom, Firefox/WebKit and L04-IMPL-L2 remain open at their documented checkpoints. No L06/G04 or Stage 05 work. Suggested commit `feat: add 2026 employer costs and verified annual payroll`.
+
+### Stage 04 — L05 formal owner closure
+
+**2026-12-17 · L05-A, L05-B and L05-C `APPROVED` by the owner.** The owner confirmed successful manual visual and responsive verification. AGY’s independent implementation verdict remains **`PASS WITH OBSERVATIONS`**. The review reported 532/532 unit and integration tests, 92/92 production Chromium tests, 19/19 static outputs and 6/6 independent browser probes. [Independent implementation review](docs/reviews/L05_AGY_IMPLEMENTATION_REVIEW.md)
+
+| Observation | Owner disposition |
+|---|---|
+| L05-IMPL-L1 | Accepted. The initial A/B RED logs capture import-resolution stops before any tests ran. The two substantive date and closed-month assertions recorded separate behavioral RED/GREEN results and were replayed with 2 failures and 2 passes respectively. Preserve both forms of evidence with that distinction. |
+| L05-IMPL-L2 | Accepted and assigned to L06 for targeted actual-payroll defensive coverage. |
+| L04-IMPL-L2 | Remains assigned to L06 for meaningful work-form, profit-form and paid-transfer adapter cases, with independent verification pending. |
+
+- **Retention.** The owner chose an owner-controlled archive outside tracked source. Local L05 and L04 manifests verified. The scratch copy at the owner’s destination was not verified. [Exact evidence inventory and copy procedure](docs/LABOR_L05_ARCHIVE.md)
+- **Deferred.** D-08, official Ministerio/SUIR parity, operational SRL billing effective-month uncertainty, native speech, native zoom at 200%, Firefox/WebKit and independent G04 review continue under their documented assignments. No approval of L06 or G04 was recorded.
+
+### Stage 04 — L06 quality and G04 readiness handoff
+
+**2026-12-17 · `feat/04-labor` · base `553a06e` · `READY_FOR_REVIEW`.** Completed automated consolidation and the targeted L04/L05 coverage work with eight additional tests. No production or normative contract changes. Owner manual evidence and D-08 remain required before final G04 closure. [Consolidated checklist, manual checks and evidence index](docs/LABOR_L06_QUALITY.md)
+
+- **Coverage dispositions.** Local tests cover the reachable L04 adapter defenses and all four L05 actual-payroll lines identified by AGY. The independent verification of L04-IMPL-L2 and L05-IMPL-L2 passes to G04. The new tests passed on existing behavior. [Defensive coverage and unreachable paths](docs/LABOR_L06_QUALITY.md#targeted-technical-remediation)
+- **Current gates.** Lint and typecheck exited 0; **540/540 unit tests in 27 suites** and **79/79 focused tests in five suites**. Domain coverage **99.09 / 97.89 / 100 / 99.77%** (statements / branches / functions / lines). Default Turbopack **19/19 static outputs**, Chromium **92/92** and focused Firefox **8/8** with zero retries. WebKit was unavailable. L04/L05 each passed 24 overflow checks and 12 axe scans with no serious/critical findings. npm audit reported zero advisories. Exact-reference runs passed **179 assertions**. The run logs and commands are local evidence. [L06 quality report and evidence index](docs/LABOR_L06_QUALITY.md#evidence-index)
+- **Preservation and handoff.** Verified 265 entries across the four earlier evidence manifests (93 L05, 75 L04 recovery, 37 original L04, 60 L03 R1), along with the current checksums and file inventories. Source, dependencies, schema v1 and historic AGY reports are unchanged. Native keyboard, speech, 200% zoom and Firefox/WebKit interaction are assigned to owner verification. Official parity, D-08 and operational SRL billing timing remain unresolved under the documented boundaries. AGY remains the independent G04 reviewer. Suggested commit `test: consolidate Stage 04 labor verification`.
+
+### Stage 04 — L06 owner verification and G04 handoff
+
+**2026-12-17 · L06 `READY_FOR_REVIEW`.** The owner approves the documented D-08 alternative evidence for covered clean cases, subject to independent G04 review. Official Ministerio/SUIR parity and the operational SRL billing effective month remain unverified. The existing scope exclusions, May–December 2026 uncertainty disclosures and employer-and-month SRL confirmation requirement still apply.
+
+- **Owner-reported PASS.** Native keyboard navigation in Edge on Windows, native speech in Edge with Windows Narrator, native 200% zoom in Edge on Windows, and native Firefox interaction. Browser and OS versions were not recorded.
+- **Screenshot context.** The owner reported that the speech screenshot shows December 2026 instead of the prescribed February reference month, and the zoom screenshot shows Offer B at RD$600,000 instead of RD$60,000. The reported PASS results cover the observed interaction. The screenshots leave the prescribed reference inputs and outcomes unconfirmed.
+- **Safari/WebKit NOT TESTED.** Native Safari/WebKit was unavailable to the owner and automated WebKit was unavailable during L06. AGY should review this evidence gap at G04. The recorded checks support only the tested environments.
+- **Independent G04 handoff.** Review the bounded D-08 evidence, manual results and their limitations, the Safari/WebKit gap, and the targeted L04-IMPL-L2 and L05-IMPL-L2 dispositions. Prior automated results are indexed in the quality report. This documentation update did not rerun gates. L06 and G04 remain subject to the independent review and owner approval. [L06 quality report and G04 evidence index](docs/LABOR_L06_QUALITY.md)
+
+### Stage 04 — Formal owner closure
+
+**2026-12-17 · L06, G04 and Stage 04 `APPROVED` by the owner.** AGY’s independent G04 verdict remains `PASS WITH OBSERVATIONS`. Git integration and deployment are pending. Stage 05 remains unstarted. [Independent G04 review](docs/reviews/G04_AGY_FINAL_REVIEW.md) · [Quality record](docs/LABOR_L06_QUALITY.md)
+
+| Item | Final Stage 04 disposition |
+|---|---|
+| L04-IMPL-L2 and L05-IMPL-L2 | **CLOSED.** AGY independently verified the targeted defensive tests through G04. |
+| D-08 | **Accepted for bounded covered clean cases.** Official Ministerio/SUIR parity remains unverified. |
+| G04-OBS-L1 | **Accepted.** Safari/WebKit remains unverified and is assigned to Stage 05 / G05 release readiness. |
+| G04-OBS-L2 | **Accepted.** Browser and OS versions were unrecorded. The speech screenshot used December instead of February 2026 and the zoom screenshot showed Offer B at RD$600,000 instead of RD$60,000. The manual interaction results are owner-reported. |
+| G04-OBS-L3 | **Accepted. Archival confirmation resolved during publication preparation.** The private destination was independently verified. |
+
+- **Regulatory boundaries.** The May–December 2026 operational SUIR billing effective month remains unverified. Disclosures and explicit employer-and-month SRL rate confirmation remain mandatory. The 2027 payroll block and all approved normative exclusions remain in force.
+- **Independent G04 baseline.** 540/540 unit and integration tests in 27 suites, 79/79 focused defensive tests, 92/92 Chromium and 8/8 focused Firefox E2E tests, 179/179 calculation checks, 19/19 production static outputs and zero npm advisories. Domain coverage was 99.09% statements, 97.89% branches, 100% functions and 99.77% lines. Product gates were not rerun for documentation closure. [Independent results and limitations](docs/reviews/G04_AGY_FINAL_REVIEW.md#4-independent-automated-gate-results)
+- **Evidence custody.** All 339 local manifest entries verified during G04 and documentation closure. Publication preparation checked the 339 entries again at the private destination and independently verified all 12 original audit reports byte-for-byte against the pre-publication SHA-256 inventory, plus the copy manifests for all 12 evidence trees. [Archive inventory and copy verification](docs/LABOR_G04_ARCHIVE.md)
+
+### Stage 04 — Governance adoption and public evidence preparation
+
+**Owner adoption dated 2026-12-17.** The owner adopted the updated development instructions, Agent Strategy 2.0 and Audit Standard 1.1. Codex handled L06 consolidation and AGY conducted the independent G04 review. Stage 05 assignments remain provisional and Stage 05 remains unstarted. [Development instructions](AGENTS.md) · [Agent strategy](AGENT_STRATEGY.md) · [Audit standard](docs/AUDIT_STANDARD.md)
+
+The 12 original Stage 04 audit reports are retained byte-for-byte in the independently verified private archive. Each published report is labeled as a sanitized publication copy. Stage 04 approval and historical audit outcomes are recorded above. [Archive procedure](docs/LABOR_G04_ARCHIVE.md)

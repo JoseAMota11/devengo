@@ -35,15 +35,27 @@
 - Actualizar PROGRESS y CHANGELOG con hechos, comandos y resultados; documentar decisiones/limitaciones en specs pertinentes. No modificar el checklist de aprobación para marcarte aprobado.
 - Entregar: IDs trabajados; resumen y archivos; evidencia de fuentes y pruebas; screenshots o rutas si están disponibles; riesgos; estado `READY_FOR_REVIEW` o `BLOCKED`; commit sugerido sin atribución; próximos pasos no ejecutados. Detenerse. Solo el propietario marca APPROVED.
 
-## 7. Estrategia de agentes y consumo de cuota
+## 7. Estrategia de agentes y revisión
 
 - Leer `AGENT_STRATEGY.md` antes de iniciar cualquier etapa.
 - Respetar la asignación de responsabilidades, modelos y niveles de razonamiento establecidos.
 - No utilizar modelos de máxima capacidad ni incrementar el esfuerzo de razonamiento sin una necesidad justificada.
-- Evitar subagentes innecesarios, duplicación de trabajo y consumo excesivo de cuota.
+- Evitar subagentes innecesarios y duplicación de trabajo.
 - Seguir el protocolo de transferencia y revisión independiente definido en dicho documento.
 - El propietario conserva la autoridad sobre cualquier reasignación, escalamiento o aprobación.
 - Las instrucciones generadas automáticamente por Next.js complementan este contrato, pero no autorizan actualizaciones de dependencias, migraciones, cambios de arquitectura ni ampliaciones de alcance sin aprobación del propietario.
+
+## 8. Estándar de auditoría independiente
+
+Actualización de gobernanza adoptada por el propietario el 2026-12-17.
+
+- Todo agente asignado a una auditoría o revisión independiente debe leer y cumplir `docs/AUDIT_STANDARD.md` antes de iniciar.
+- El estándar es obligatorio, independientemente del agente, modelo o nivel de razonamiento.
+- Los requisitos específicos de cada checkpoint también son obligatorios.
+- El auditor debe mantener independencia respecto al implementador.
+- Solo el propietario puede marcar un checkpoint como `APPROVED`.
+- Los informes originales de auditoría son evidencia histórica inmutable. Antes de sustituir un informe por una copia destinada a publicación, conservar el original byte a byte en un archivo privado fuera del repositorio y verificar el SHA-256 de la copia archivada contra el original. Identificar expresamente cada copia pública saneada.
+- Reutilizar la verificación manual ya completada por el propietario. Repetirla solo ante un cambio material, una contradicción en la evidencia o una exigencia obligatoria del gate.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

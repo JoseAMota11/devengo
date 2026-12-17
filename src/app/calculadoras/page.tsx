@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ToolCard } from "@/components/calculators/ToolCard";
-import { Notice } from "@/components/ui/Notice";
 import { TOOL_CATALOG } from "@/lib/navigation";
 
 export const metadata: Metadata = {
   title: "Calculadoras",
   description:
-    "Calculadoras de salario mensual y equivalencias para República Dominicana.",
+    "Calculadoras de salario, regalía pascual, vacaciones y prestaciones laborales para República Dominicana.",
   robots: {
     index: false,
     follow: false,
@@ -36,14 +35,6 @@ export default function CalculadorasPage() {
           Estima tu salario de 2026 en República Dominicana y consulta las reglas de cada deducción.
         </p>
       </section>
-
-      <Notice
-        tone="info"
-        title="Herramientas en preparación"
-        className="mb-8"
-      >
-        Los comparadores y las herramientas de derechos laborales estarán disponibles más adelante.
-      </Notice>
 
       <section aria-label="Listado de herramientas">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

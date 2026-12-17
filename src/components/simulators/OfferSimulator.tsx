@@ -1,5 +1,7 @@
 "use client";
 
+import { ActualPayrollSupplement } from "@/components/labor/ActualPayrollSupplement";
+import { ACTUAL_NOT_SAVED } from "@/components/labor/actual-month-form";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import { DateInput } from "@/components/calculators/DateInput";
@@ -10,11 +12,13 @@ import { buildSalaryContext, canonicalSalaryAmount } from "@/components/calculat
 import { Button } from "@/components/ui/Button";
 import { InlineError } from "@/components/ui/InlineError";
 import { initialPayrollDate, payrollCoverage } from "@/domain/payroll/coverage";
-import { compareOffers, weeklyHours, weeklyHoursTotalError } from "@/domain/simulations/compare-offers";
+import { compareOffers, weeklyHours, weeklyHoursTotalError, type OfferComparison } from "@/domain/simulations/compare-offers";
 import { getCurrentRdCivilDate, validateCivilDate } from "@/lib/format/date";
 import { formatDopPreview } from "@/lib/format/money";
 import type { ScenarioData } from "@/lib/storage/scenario-schema";
 import { OfferResults } from "./OfferResults";
+import { ChristmasQuestions, christmasConfirmation, emptyChristmasAnswers, type ChristmasAnswers } from "@/components/labor/ChristmasQuestions";
+import { CHRISTMAS_NOT_RESTORED, CHRISTMAS_NOT_SAVED } from "@/components/labor/labor-messages";
 
 const emptyOffer = {
   grossMonthly: "",
@@ -112,12 +116,33 @@ function readOffer(draft: OfferDraft) {
   return { values, invalid, input, hoursTotalError };
 }
 
-function OfferFields({ offer, draft, fields, hoursTotalError, onChange }: {
+// L02-REV-M5: regalía amounts, annual cash with regalía and N/D states join the existing announcement.
+function christmasAnnouncement(result: OfferComparison, notes: readonly (string | null)[]) {
+  return (["a", "b"] as const).map((key, index) => {
+    const offer = result[key];
+    const label = key.toUpperCase();
+    if (offer.christmas.status === "complete") {
+      return ` Regalía de la oferta ${label}, ${formatDopPreview(Number(offer.christmas.amount))}; efectivo anual con regalía, ${
+        offer.availableWithChristmas === null ? "N/D" : formatDopPreview(Number(offer.availableWithChristmas))}.`;
+    }
+    return offer.christmas.status === "unavailable" || notes[index] ? ` Regalía de la oferta ${label} N/D.` : "";
+  }).join("");
+}
+
+function christmasFor(answers: ChristmasAnswers) {
+  if (!answers.contract && !answers.fullYear && !answers.variablePay) return { confirmation: null, note: null };
+  const answer = christmasConfirmation(answers);
+  return answer.status === "ready" ? { confirmation: answer.confirmation, note: null } : { confirmation: null, note: answer.message };
+}
+
+function OfferFields({ offer, draft, fields, hoursTotalError, onChange, christmas, onChristmasChange }: {
   offer: "A" | "B";
   draft: OfferDraft;
   fields: ReturnType<typeof readOffer>["values"];
   hoursTotalError: string | null;
   onChange: (key: keyof OfferDraft, value: string) => void;
+  christmas: ChristmasAnswers;
+  onChristmasChange: (answers: ChristmasAnswers) => void;
 }) {
   const id = `oferta-${offer.toLowerCase()}`;
   const hoursTotalErrorId = `${id}-horas-total-error`;
@@ -183,6 +208,11 @@ function OfferFields({ offer, draft, fields, hoursTotalError, onChange }: {
               </div>
               <InlineError id={hoursTotalErrorId} message={hoursTotalError} />
             </fieldset>
+            <fieldset className="min-w-0">
+              <legend className="mb-2 text-sm font-semibold text-ink">Regalía pascual de 2026</legend>
+              <p className="mb-3 text-sm text-muted">Opcional. Se calcula con el sueldo bruto de esta oferta en el año calendario 2026.</p>
+              <ChristmasQuestions name={`${id}-regalia`} answers={christmas} onChange={onChristmasChange} />
+            </fieldset>
           </div>
         </details>
       </div>
@@ -196,6 +226,8 @@ export function OfferSimulator({ initial, onDirtyChange }: { initial?: SavedOffe
   const [horizon, setHorizon] = useState<Horizon>(initial?.horizon ?? "calendar-year");
   const [first, setFirst] = useState(() => initial ? restoreOffer(initial.a, initial.modalityA) : emptyOffer);
   const [second, setSecond] = useState(() => initial ? restoreOffer(initial.b, initial.modalityB) : emptyOffer);
+  const [christmasA, setChristmasA] = useState(emptyChristmasAnswers);
+  const [christmasB, setChristmasB] = useState(emptyChristmasAnswers);
   const [announcement, setAnnouncement] = useState("");
   useRecoveredDraft(onDirtyChange, () => [chosenDate, horizon, offerDraftFields(first), offerDraftFields(second)]);
 
@@ -206,17 +238,21 @@ export function OfferSimulator({ initial, onDirtyChange }: { initial?: SavedOffe
     : outsideCoverage ? "La fecha queda fuera de la cobertura de nómina de 2026." : null;
   const a = useMemo(() => readOffer(first), [first]);
   const b = useMemo(() => readOffer(second), [second]);
+  const christmas = useMemo(() => [christmasFor(christmasA), christmasFor(christmasB)] as const, [christmasA, christmasB]);
   const result = useMemo(() => {
     if (!date || dateError || !a.input || !b.input) return null;
-    return compareOffers({ date, horizon, context: buildSalaryContext(false, null), a: a.input, b: b.input });
-  }, [date, dateError, horizon, a.input, b.input]);
+    return compareOffers({ date, horizon, context: buildSalaryContext(false, null), a: a.input, b: b.input },
+      { a: christmas[0].confirmation, b: christmas[1].confirmation });
+  }, [date, dateError, horizon, a.input, b.input, christmas]);
 
   const ready = result?.status === "ok";
   const feedback = dateError ? "Revisa la fecha compartida para comparar las ofertas."
     : a.invalid || b.invalid || result ? "Revisa los campos de ambas ofertas."
     : "Ingresa los dos sueldos brutos mensuales para comparar.";
+  const christmasAnswered = [christmasA, christmasB].some(({ contract, fullYear, variablePay }) => contract || fullYear || variablePay);
   const nextAnnouncement = ready
     ? `Efectivo mensual disponible. Oferta A, ${formatDopPreview(Number(result.a.monthly.available))}. Oferta B, ${formatDopPreview(Number(result.b.monthly.available))}. ${result.a.coveredMonths.length} de 12 meses cubiertos.`
+      + christmasAnnouncement(result, [christmas[0].note, christmas[1].note])
     : feedback;
 
   useEffect(() => {
@@ -229,6 +265,8 @@ export function OfferSimulator({ initial, onDirtyChange }: { initial?: SavedOffe
     setHorizon("calendar-year");
     setFirst(emptyOffer);
     setSecond(emptyOffer);
+    setChristmasA(emptyChristmasAnswers);
+    setChristmasB(emptyChristmasAnswers);
   }
 
   return (
@@ -255,6 +293,7 @@ export function OfferSimulator({ initial, onDirtyChange }: { initial?: SavedOffe
         {chosenDate === null && today && date !== today ? (
           <p className="text-sm text-muted">La fecha inicial corresponde al último día cubierto.</p>
         ) : null}
+        {initial ? <p className="text-sm text-muted">{CHRISTMAS_NOT_RESTORED}</p> : null}
         <p className="text-sm leading-relaxed text-muted">
           Estimación para residentes o domiciliados en RD, con un empleador, régimen contributivo y sueldo fijo de mes completo.
           Se usa el sueldo bruto como base cotizable antes de topes. El mínimo sectorial queda sin verificar.
@@ -262,16 +301,27 @@ export function OfferSimulator({ initial, onDirtyChange }: { initial?: SavedOffe
       </section>
       <div className="grid items-start gap-4 md:grid-cols-2">
         <OfferFields offer="A" draft={first} fields={a.values} hoursTotalError={a.hoursTotalError}
-          onChange={(key, value) => setFirst((prev) => ({ ...prev, [key]: value }))} />
+          onChange={(key, value) => setFirst((prev) => ({ ...prev, [key]: value }))} christmas={christmasA} onChristmasChange={setChristmasA} />
         <OfferFields offer="B" draft={second} fields={b.values} hoursTotalError={b.hoursTotalError}
-          onChange={(key, value) => setSecond((prev) => ({ ...prev, [key]: value }))} />
+          onChange={(key, value) => setSecond((prev) => ({ ...prev, [key]: value }))} christmas={christmasB} onChristmasChange={setChristmasB} />
       </div>
       <p role="status" className="sr-only">{announcement === nextAnnouncement ? announcement : ""}</p>
       <OfferResults result={ready ? result : null} referenceMonth={date.slice(0, 7)} feedback={feedback}
+        christmasNotes={[christmas[0].note, christmas[1].note]}
         modalities={[modalities[first.modality] ?? "Sin indicar", modalities[second.modality] ?? "Sin indicar"]}
-        action={<SaveScenario surface="default" data={ready && a.input && b.input ? { kind: "offers", inputs: {
+        action={<SaveScenario surface="default" notice={christmasAnswered ? `${CHRISTMAS_NOT_SAVED} ${ACTUAL_NOT_SAVED}` : ACTUAL_NOT_SAVED} data={ready && a.input && b.input ? { kind: "offers", inputs: {
           date, horizon, a: a.input, b: b.input, modalityA: offerModality(first.modality), modalityB: offerModality(second.modality),
         } } : null} />} />
+      <div className="grid items-start gap-4 md:grid-cols-2">
+        <ActualPayrollSupplement id="actual-offer-a" title="Meses reales · Oferta A"
+          scope={JSON.stringify([date, horizon, initial])} gross={a.values.grossMonthly.value}
+          context={buildSalaryContext(false, null)} available={Boolean(date) && !dateError && horizon === "calendar-year"}
+          restored={Boolean(initial)} />
+        <ActualPayrollSupplement id="actual-offer-b" title="Meses reales · Oferta B"
+          scope={JSON.stringify([date, horizon, initial])} gross={b.values.grossMonthly.value}
+          context={buildSalaryContext(false, null)} available={Boolean(date) && !dateError && horizon === "calendar-year"}
+          restored={Boolean(initial)} />
+      </div>
       <p className="text-sm text-muted">Los datos del formulario son temporales.</p>
     </div>
   );

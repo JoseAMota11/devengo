@@ -11,7 +11,7 @@ import { ScenarioDialog } from "./ScenarioDialog";
 
 export const storedScenarioPrivacy = "Las simulaciones guardadas permanecen en este navegador sin sincronización. Quien use el mismo perfil puede acceder a ellas.";
 
-export function SaveScenario({ data, surface = "hero" }: { data: ScenarioData | null; surface?: "hero" | "default" }) {
+export function SaveScenario({ data, surface = "hero", notice }: { data: ScenarioData | null; surface?: "hero" | "default"; notice?: string | null }) {
   const [candidate, setCandidate] = useState<ScenarioData | null>(null);
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -37,7 +37,7 @@ export function SaveScenario({ data, surface = "hero" }: { data: ScenarioData | 
         ) : null}
       </span>
       {candidate ? (
-        <ScenarioDialog title="Guardar simulación" description={storedScenarioPrivacy}
+        <ScenarioDialog title="Guardar simulación" description={notice ? `${storedScenarioPrivacy} ${notice}` : storedScenarioPrivacy}
           confirmLabel="Guardar en este navegador" initialName="" onDismiss={() => setCandidate(null)}
           onRestoreFocus={() => trigger.current?.focus()}
           onConfirm={async (name) => {

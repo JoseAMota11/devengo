@@ -3,6 +3,8 @@ import { FiscalDecimal, quantizeMoney } from "../money";
 import { calculatePayroll } from "../payroll/calculate-payroll";
 import { invalidPayroll, money, ordinaryPayrollInput } from "../payroll/contracts";
 import { projectOrdinaryPayroll } from "../payroll/project-payroll";
+import { fixedSalaryForecastScenario, projectAnnualWithChristmas, type ChristmasWarning } from "../labor/annual-christmas";
+import { schemaInvalid, tri } from "../labor/contracts";
 
 const HOURS_IN_WEEK = 7 * 24;
 
@@ -37,8 +39,42 @@ export const comparisonInput = ordinaryPayrollInput.omit({ grossMonthly: true })
   b: offerInput,
 });
 
+// Optional per-offer confirmations for the 2026 Christmas salary (L02). They are kept outside
+// `comparisonInput` so saved simulations keep their schema; each offer builds its own scenario.
+const christmasConfirmation = z.strictObject({
+  regime: z.enum(["private-non-sectorized-indefinite", "other"]),
+  hasUnclassifiedVariablePay: tri,
+  fullYear2026: z.literal(true),
+});
+const christmasConfirmations = z.strictObject({ a: christmasConfirmation.nullable(), b: christmasConfirmation.nullable() });
+
+export type OfferChristmasConfirmation = z.input<typeof christmasConfirmation>;
+
 type OfferInput = z.output<typeof offerInput>;
 type ComparisonContext = Pick<z.output<typeof comparisonInput>, "date" | "context" | "horizon">;
+type Confirmation = z.output<typeof christmasConfirmation> | null;
+
+export type OfferChristmas =
+  | { status: "not-requested" }
+  | { status: "complete"; amount: string; basis: "actual" | "actual+forecast"; warnings: ChristmasWarning[] }
+  | { status: "unavailable"; reason: string };
+
+function offerChristmas(offer: OfferInput, { date, context, horizon }: ComparisonContext, confirmation: Confirmation): OfferChristmas {
+  if (!confirmation) return { status: "not-requested" };
+  const result = projectAnnualWithChristmas({
+    context,
+    horizon: horizon === "calendar-year"
+      ? { type: horizon, year: Number(date.slice(0, 4)) }
+      : { type: horizon, startMonth: date.slice(0, 7) },
+    scenario: fixedSalaryForecastScenario({
+      grossMonthly: offer.grossMonthly,
+      regime: confirmation.regime,
+      hasUnclassifiedVariablePay: confirmation.hasUnclassifiedVariablePay,
+    }),
+  });
+  if (result.status === "complete") return { status: "complete", ...result.christmas, warnings: result.warnings };
+  return { status: "unavailable", reason: result.status === "unsupported" ? result.reason : result.status };
+}
 
 function cashFlow(offer: OfferInput, gross: string, net: string, months: number) {
   const netCashBenefit = new FiscalDecimal(offer.netCashBenefitMonthly).times(months);
@@ -70,7 +106,7 @@ function hourlyAvailable(available: string, work: string | null, commute: string
   };
 }
 
-function evaluateOffer(offer: OfferInput, { date, context, horizon }: ComparisonContext) {
+function evaluateOffer(offer: OfferInput, { date, context, horizon }: ComparisonContext, confirmation: Confirmation = null) {
   const input = { grossMonthly: offer.grossMonthly, context };
   const payroll = calculatePayroll({ ...input, date });
   if (payroll.status !== "ok") return payroll;
@@ -87,6 +123,8 @@ function evaluateOffer(offer: OfferInput, { date, context, horizon }: Comparison
   const monthly = cashFlow(offer, payroll.grossMonthly, payroll.netMonthly, 1);
   const totals = projection.status === "complete" ? projection.totals : projection.coveredSubtotal;
   const horizonCash = cashFlow(offer, totals.gross, totals.net, projection.coveredMonths.length);
+  const christmas = offerChristmas(offer, { date, context, horizon }, confirmation);
+  const christmasPay = christmas.status === "complete" ? christmas.amount : null;
 
   return {
     status: "ok" as const,
@@ -99,7 +137,11 @@ function evaluateOffer(offer: OfferInput, { date, context, horizon }: Comparison
     withPossibleBonus: projection.status === "complete"
       ? new FiscalDecimal(horizonCash.available).plus(offer.possibleNetBonus).toFixed(2)
       : null,
-    christmasPay: null,
+    christmas,
+    christmasPay,
+    availableWithChristmas: christmasPay !== null && projection.status === "complete"
+      ? new FiscalDecimal(horizonCash.available).plus(christmasPay).toFixed(2)
+      : null,
   };
 }
 
@@ -110,14 +152,18 @@ function delta(a: string, b: string) {
   return { amount: difference.toFixed(2), percent: percent === "-0.00" ? "0.00" : percent };
 }
 
-export function compareOffers(input: unknown) {
+export function compareOffers(input: unknown, christmas: unknown = { a: null, b: null }) {
   const parsed = comparisonInput.safeParse(input);
   if (!parsed.success) return invalidPayroll(parsed.error);
+  const confirmations = christmasConfirmations.safeParse(christmas);
+  if (!confirmations.success) {
+    return { status: "invalid" as const, issues: schemaInvalid(confirmations.error).issues.map(({ path = "", message = "" }) => ({ path, message })) };
+  }
 
   const { a: first, b: second, ...shared } = parsed.data;
-  const a = evaluateOffer(first, shared);
+  const a = evaluateOffer(first, shared, confirmations.data.a);
   if (a.status !== "ok") return a;
-  const b = evaluateOffer(second, shared);
+  const b = evaluateOffer(second, shared, confirmations.data.b);
   if (b.status !== "ok") return b;
 
   return {
