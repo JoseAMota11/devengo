@@ -12,6 +12,8 @@ export interface DateInputProps
   label: string;
   value: string;
   onValueChange: (next: string) => void;
+  /** Reports whether the native control holds a partial or unparseable entry (its value is then ""). */
+  onIncompleteChange?: (incomplete: boolean) => void;
   helperText?: string;
   error?: string | null;
 }
@@ -21,9 +23,13 @@ export function DateInput({
   label,
   value,
   onValueChange,
+  onIncompleteChange,
   helperText,
   error,
   className,
+  onBlur,
+  onInput,
+  onKeyUp,
   ...props
 }: DateInputProps) {
   const helperId = helperText ? `${id}-helper` : undefined;
@@ -63,7 +69,25 @@ export function DateInput({
           id={id}
           type="date"
           value={value}
-          onChange={(event) => onValueChange(event.target.value)}
+          onChange={(event) => {
+            onValueChange(event.target.value);
+            onIncompleteChange?.(event.target.validity.badInput);
+          }}
+          onInput={onIncompleteChange ? (event) => {
+            onIncompleteChange(event.currentTarget.validity.badInput);
+            onInput?.(event);
+          } : onInput}
+          onKeyUp={onIncompleteChange ? (event) => {
+            // Native date segments can change validity while their serialized value is still blank.
+            const input = event.currentTarget;
+            if (input.value !== value) onValueChange(input.value);
+            onIncompleteChange(input.validity.badInput);
+            onKeyUp?.(event);
+          } : onKeyUp}
+          onBlur={(event) => {
+            onIncompleteChange?.(event.target.validity.badInput);
+            onBlur?.(event);
+          }}
           aria-invalid={Boolean(error) || undefined}
           aria-describedby={describedBy}
           className="min-h-11 w-full min-w-0 bg-transparent py-2.5 font-mono text-sm text-ink tabular-nums focus:outline-none"

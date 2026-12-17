@@ -4,5 +4,5 @@ import { SalaryCalculatorPage } from "@/components/calculators/SalaryCalculatorP
 export const metadata: Metadata = { title: "Salario bruto a neto" };
 
 export default function SalarioPage() {
-  return <SalaryCalculatorPage />;
+  return <SalaryCalculatorPage allowPaidOvertimeTransfer />;
 }

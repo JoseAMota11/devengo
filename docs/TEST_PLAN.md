@@ -31,5 +31,17 @@ G03 simulations: reuso motor, A/B reconciliable, ahorro/inflación etiquetados, 
 G04 labor: matriz legal y casos por módulo aprobados, comparación con referencia oficial o alternativa justificada, exclusiones explícitas, regresión de nómina.
 G05 release: datasets reproducibles y atribuibles, contenidos, accesibilidad/rendimiento, PWA verificada, sin placeholders, README y checklist de lanzamiento, revisión final y autorización explícita del propietario. Si Vercel/entorno no disponible, no afirmar despliegue.
 
+### L04 test-first acceptance
+
+Implement the [L04 acceptance matrix](LABOR_L04_FIXTURES.md) only after independent preparation review and owner adoption. Run dedicated unit tests of the working-time, night, bonificación and paid overtime form adapters separately from domain fixtures. Exercise active/inactive input, exact conversions, stable errors, stale results and receipt replacement in Chromium. Use the independent Decimal oracle and exact cent tolerance. Archive replayable RED/GREEN evidence for the same assertions, exact commands, outputs and a hash manifest. G04 official comparisons and existing L06 limitations continue to apply.
+
+### L05 test-first acceptance
+
+Use the [adopted L05 contracts](LABOR_L05_PREPARATION.md) and [fixtures](LABOR_L05_FIXTURES.md). Exercise SRL transition and invalid rates, independently reconcile the provision, and verify month-by-month extraordinary earnings and ordinary forecast and schema v1 isolation. Cover saved scenario remounts, shared edits, adverse rows and A/B isolation in Chromium, with the remaining L06/G04 checks tracked separately.
+
+### Seguimiento de G04 en G05
+
+El propietario aprobó G04 el 2026-12-17. Safari/WebKit sigue sin verificar y se incorpora a la verificación de flujos críticos de Stage 05 / G05 antes del lanzamiento público. La aceptación acotada de D-08 conserva como no verificadas la paridad Ministerio/SUIR y la fecha operativa de facturación SRL. [Cierre de G04](../PROGRESS.md#stage-04--formal-owner-closure)
+
 ## Plantilla de reporte
 Etapa/commit base; sistema/Node/npm; comandos y salida resumida real (pass/fail/not run); número de tests/cobertura; fuentes y fixtures revisados; capturas/rutas; hallazgos por severidad; limitaciones; gate propuesto READY_FOR_REVIEW/BLOCKED; decisión del propietario separada. No marcar aprobado por autovalidación.

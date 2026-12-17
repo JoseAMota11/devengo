@@ -1,5 +1,7 @@
 "use client";
 
+import { ActualPayrollSupplement } from "@/components/labor/ActualPayrollSupplement";
+import { ACTUAL_NOT_SAVED } from "@/components/labor/actual-month-form";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BreakdownSegments } from "./BreakdownBar";
 import { cn } from "@/lib/cn";
@@ -13,6 +15,11 @@ import { SaveScenario } from "@/components/scenarios/SaveScenario";
 import { draftMoney, useRecoveredDraft } from "@/components/scenarios/useRecoveredDraft";
 import { buildSalaryContext, canonicalSalaryAmount } from "./salary-form";
 import { projectOrdinaryPayroll, type PayrollProjection } from "@/domain/payroll/project-payroll";
+import { fixedSalaryForecastScenario, projectAnnualWithChristmas, type ChristmasWarning } from "@/domain/labor/annual-christmas";
+import { ChristmasQuestions, christmasConfirmation, emptyChristmasAnswers } from "@/components/labor/ChristmasQuestions";
+import {
+  CHRISTMAS_NOT_RESTORED, CHRISTMAS_NOT_SAVED, christmasWarningMessages, issueMessage, unsupportedMessages,
+} from "@/components/labor/labor-messages";
 import { payrollSources } from "@/domain/regulations/payroll-sources";
 import { formatDopPreview } from "@/lib/format/money";
 import type { ScenarioData } from "@/lib/storage/scenario-schema";
@@ -24,7 +31,11 @@ const monthFormatter = new Intl.DateTimeFormat("es-DO", {
 const amountFormatter = new Intl.NumberFormat("es-DO", {
   minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
-const exclusions = "Esta proyección no incluye el salario de Navidad (regalía pascual) ni el ajuste anual del ISR.";
+const exclusions = "El neto ordinario no incluye el salario de Navidad (regalía pascual) ni el ajuste anual del ISR.";
+
+type ChristmasLine =
+  | { status: "complete"; amount: string; total: string; warnings: ChristmasWarning[] }
+  | { status: "pending" | "unavailable"; message: string };
 const distribution = [
   { id: "net", label: "Neto" },
   { id: "afp", label: "AFP" },
@@ -51,6 +62,8 @@ export function SalaryProjection({ initial, onDirtyChange }: { initial?: SavedPr
   const [startMonth, setStartMonth] = useState(initial?.horizon.type === "rolling-12-months" ? initial.horizon.startMonth : "2026-01");
   const [useMinimum, setUseMinimum] = useState(Boolean(initial?.minimum));
   const [minimum, setMinimum] = useState(initial?.minimum ?? "");
+  const [includeChristmas, setIncludeChristmas] = useState(false);
+  const [christmasAnswers, setChristmasAnswers] = useState(emptyChristmasAnswers);
   useRecoveredDraft(onDirtyChange, () => [draftMoney(salary), rolling, startMonth, useMinimum, draftMoney(minimum)]);
 
   const monthlySalary = canonicalSalaryAmount(salary);
@@ -66,6 +79,29 @@ export function SalaryProjection({ initial, onDirtyChange }: { initial?: SavedPr
       horizon: rolling ? { type: "rolling-12-months", startMonth } : { type: "calendar-year", year },
     });
   }, [monthlySalary.value, rolling, sectorMinimum.value, startMonth, useMinimum, year]);
+
+  // L02: the Christmas salary is derived from the same fixed salary through one canonical scenario.
+  const christmas = useMemo((): ChristmasLine | null => {
+    if (rolling || !includeChristmas || monthlySalary.value === null) return null;
+    const answer = christmasConfirmation(christmasAnswers);
+    if (answer.status !== "ready") return answer;
+    const context = buildSalaryContext(useMinimum, sectorMinimum.value);
+    if (!context) return null;
+    const { regime, hasUnclassifiedVariablePay } = answer.confirmation;
+    const result = projectAnnualWithChristmas({
+      context,
+      horizon: { type: "calendar-year", year },
+      scenario: fixedSalaryForecastScenario({ grossMonthly: monthlySalary.value, regime, hasUnclassifiedVariablePay }),
+    });
+    if (result.status === "complete") {
+      return { status: "complete", amount: result.christmas.amount, total: result.annualNetWithChristmas, warnings: result.warnings };
+    }
+    return {
+      status: "unavailable",
+      message: result.status === "unsupported" ? unsupportedMessages[result.reason]
+        : result.status === "invalid" ? issueMessage(result.issues) : "La regalía anual no está disponible.",
+    };
+  }, [rolling, includeChristmas, monthlySalary.value, christmasAnswers, useMinimum, sectorMinimum.value, year]);
 
   const displayedMonth = /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(startMonth) ? monthLabel(startMonth) : null;
   const coveredProjection = projection && "months" in projection ? projection : null;
@@ -111,6 +147,17 @@ export function SalaryProjection({ initial, onDirtyChange }: { initial?: SavedPr
       ) : null}
       <SectorMinimumFields enabled={useMinimum} onEnabledChange={setUseMinimum} value={minimum}
         onValueChange={setMinimum} error={minimumError} />
+      {!rolling ? (
+        <div className="space-y-4 rounded-xl border border-line bg-surface-subtle p-4">
+          <label htmlFor="proyeccion-regalia" className="flex min-h-11 cursor-pointer items-start gap-3 text-sm font-medium text-ink">
+            <input id="proyeccion-regalia" type="checkbox" checked={includeChristmas}
+              onChange={(event) => setIncludeChristmas(event.target.checked)} className="mt-1 size-4 accent-[var(--color-primary)]" />
+            <span>Incluir la regalía pascual de {year} en una línea separada</span>
+          </label>
+          {initial ? <p className="text-sm text-muted">{CHRISTMAS_NOT_RESTORED}</p> : null}
+          {includeChristmas ? <ChristmasQuestions name="proyeccion-regalia" answers={christmasAnswers} onChange={setChristmasAnswers} /> : null}
+        </div>
+      ) : null}
     </div>
   );
 
@@ -124,21 +171,27 @@ export function SalaryProjection({ initial, onDirtyChange }: { initial?: SavedPr
   return (
     <div className="space-y-6 lg:space-y-8">
       <CalculatorLayout form={form} result={
-        <ProjectionResult projection={coveredProjection} totals={totals}
+        <ProjectionResult projection={coveredProjection} totals={totals} christmas={christmas}
           emptyState={<EmptyState title={projection ? "Resultado no disponible" : "Proyección pendiente"} description={feedback} />}
-          action={<SaveScenario data={totals && monthlySalary.value !== null ? { kind: "projection", inputs: {
+          action={<SaveScenario notice={includeChristmas && !rolling ? `${CHRISTMAS_NOT_SAVED} ${ACTUAL_NOT_SAVED}` : ACTUAL_NOT_SAVED}
+            data={totals && monthlySalary.value !== null ? { kind: "projection", inputs: {
             grossMonthly: monthlySalary.value, minimum: useMinimum ? sectorMinimum.value : null,
             horizon: rolling ? { type: "rolling-12-months", startMonth } : { type: "calendar-year", year },
           } } : null} />} />
       } />
       {coveredProjection ? <ProjectionTable projection={coveredProjection} totals={totals} /> : null}
+      <ActualPayrollSupplement id="actual-projection" title="Meses reales de la proyección"
+        scope={JSON.stringify([year, rolling, startMonth, initial])} gross={monthlySalary.value}
+        context={buildSalaryContext(useMinimum, sectorMinimum.value)} available={!rolling && year === 2026}
+        restored={Boolean(initial)} />
     </div>
   );
 }
 
-function ProjectionResult({ projection, totals, emptyState, action }: {
+function ProjectionResult({ projection, totals, christmas, emptyState, action }: {
   projection: PayrollProjection | null;
   totals: ProjectionTotals | null;
+  christmas: ChristmasLine | null;
   emptyState: ReactNode;
   action: ReactNode;
 }) {
@@ -151,12 +204,20 @@ function ProjectionResult({ projection, totals, emptyState, action }: {
     { label: "ISR retenido estimado", value: dop(totals.isr) },
     { label: "Deducciones acumuladas", value: dop(totals.deductions) },
     ...(complete ? [{ label: "Promedio semanal del horizonte", value: dop(projection.averageWeeklyNet) }] : []),
+    ...(complete && christmas?.status === "complete" ? [
+      { label: "Regalía pascual (línea separada)", value: dop(christmas.amount) },
+      { label: "Neto anual con regalía", value: dop(christmas.total) },
+    ] : []),
   ] : undefined;
   const caption = projection
     ? `${monthLabel(projection.horizon.from)} a ${monthLabel(projection.horizon.through)} · ${projection.coveredMonths.length} de 12 meses cubiertos.`
     : exclusions;
   const title = !projection || complete ? "Neto ordinario anual" : "Subtotal neto de meses cubiertos";
-  const nextAnnouncement = totals ? `${title}: ${dop(totals.net)}. ${caption}` : projection ? caption : "";
+  // L02-REV-M5: the regalía line (amount or N/D) is part of the same polite announcement, once per change.
+  const christmasAnnouncement = !complete || !christmas ? ""
+    : christmas.status === "complete" ? ` Regalía pascual: ${dop(christmas.amount)}. Neto anual con regalía: ${dop(christmas.total)}.`
+    : ` Regalía pascual N/D. ${christmas.message}`;
+  const nextAnnouncement = totals ? `${title}: ${dop(totals.net)}. ${caption}${christmasAnnouncement}` : projection ? caption : "";
   useEffect(() => {
     const timeout = window.setTimeout(() => setAnnouncement(nextAnnouncement), 450);
     return () => window.clearTimeout(timeout);
@@ -213,6 +274,19 @@ function ProjectionResult({ projection, totals, emptyState, action }: {
           <p className="rounded-lg border border-hero-border p-3 text-sm text-hero-ink">El horizonte no incluye meses con nómina verificada.</p>
         ) : null}
         <p>{exclusions}</p>
+        {complete && christmas?.status === "complete" ? (
+          <div className="space-y-2">
+            <p>La regalía es la duodécima parte de los 12 sueldos pronosticados. Es exenta de ISR, no cotizable y no cambia la retención mensual. Estimación; no es una determinación oficial.</p>
+            {christmas.warnings.map((warning) => (
+              <p key={warning} className="rounded-lg border border-hero-border p-3 text-sm text-hero-ink">
+                <span className="font-medium">Advertencia sobre la regalía: </span>{christmasWarningMessages[warning]}
+              </p>
+            ))}
+          </div>
+        ) : null}
+        {complete && christmas && christmas.status !== "complete" ? (
+          <p className="rounded-lg border border-hero-border p-3 text-sm text-hero-ink">Regalía pascual N/D. {christmas.message}</p>
+        ) : null}
         <p>{projection.context.estimateMode === "standard" ? "Mínimo sectorial sin verificar."
           : `Mínimo sectorial declarado por ti: ${dop(projection.context.sectorMinimumMonthly)}. Devengo usa ese importe como referencia.`}</p>
         {projection.warnings.includes("synthetic-zero") ? <p>El cero es un caso matemático de referencia.</p> : null}

@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 import type { OfferComparison } from "@/domain/simulations/compare-offers";
 import { cn } from "@/lib/cn";
 import { formatDopPreview } from "@/lib/format/money";
+import { christmasWarningMessages, unsupportedMessages } from "@/components/labor/labor-messages";
+import type { UnsupportedReason } from "@/domain/labor/contracts";
+import type { ChristmasWarning } from "@/domain/labor/annual-christmas";
 
 const months = new Intl.DateTimeFormat("es-DO", { month: "long", year: "numeric", timeZone: "UTC" });
 const amounts = new Intl.NumberFormat("es-DO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -94,8 +97,27 @@ function AvailableCash({ title, period, a, b, delta, partial = false }: {
   );
 }
 
-export function OfferResults({ result, modalities, referenceMonth, feedback, action }: {
+// L02-REV-M4: the D-01 warning accompanies every regalía amount; shared warnings are shown once.
+function christmasWarnings(a: OfferComparison["a"], b: OfferComparison["b"]) {
+  const byWarning = new Map<ChristmasWarning, string[]>();
+  for (const [label, offer] of [["A", a], ["B", b]] as const) {
+    if (offer.christmas.status !== "complete") continue;
+    for (const warning of offer.christmas.warnings) byWarning.set(warning, [...(byWarning.get(warning) ?? []), label]);
+  }
+  return [...byWarning].map(([warning, offers]) => ({
+    warning, offers: offers.length === 1 ? `oferta ${offers[0]}` : "ofertas A y B",
+  }));
+}
+
+function christmasNote(offer: OfferComparison["a"], uiNote: string | null) {
+  if (uiNote) return uiNote;
+  if (offer.christmas.status !== "unavailable") return null;
+  return unsupportedMessages[offer.christmas.reason as UnsupportedReason] ?? "La regalía no está disponible para esta oferta.";
+}
+
+export function OfferResults({ result, modalities, referenceMonth, feedback, action, christmasNotes = [null, null] }: {
   result: OfferComparison | null;
+  christmasNotes?: [string | null, string | null];
   modalities: [string, string];
   referenceMonth: string;
   feedback: string;
@@ -126,13 +148,15 @@ export function OfferResults({ result, modalities, referenceMonth, feedback, act
         ) : <p className="mt-2 text-sm text-muted">{feedback}</p>}
         {action}
       </div>
-      {result ? <OfferBreakdown result={result} modalities={modalities} partial={partial} firstMonth={firstMonth} lastMonth={lastMonth} /> : null}
+      {result ? <OfferBreakdown result={result} modalities={modalities} partial={partial} firstMonth={firstMonth} lastMonth={lastMonth}
+        christmasNotes={[christmasNote(result.a, christmasNotes[0]), christmasNote(result.b, christmasNotes[1])]} /> : null}
     </section>
   );
 }
 
-function OfferBreakdown({ result: { a, b }, modalities, partial, firstMonth, lastMonth }: {
+function OfferBreakdown({ result: { a, b }, modalities, partial, firstMonth, lastMonth, christmasNotes }: {
   result: OfferComparison;
+  christmasNotes: [string | null, string | null];
   modalities: [string, string];
   partial: boolean;
   firstMonth: string;
@@ -140,6 +164,7 @@ function OfferBreakdown({ result: { a, b }, modalities, partial, firstMonth, las
 }) {
   const horizonTitle = partial ? "Subtotal de meses cubiertos" : "Comparación anual";
   const hasBonus = a.possibleNetBonus !== "0.00" || b.possibleNetBonus !== "0.00";
+  const christmasRequested = a.christmas.status !== "not-requested" || b.christmas.status !== "not-requested";
 
   return (
     <>
@@ -173,11 +198,24 @@ function OfferBreakdown({ result: { a, b }, modalities, partial, firstMonth, las
         <ComparisonTable title={horizonTitle} id="ofertas-anual-nota" rows={[
           ...flowRows(a.horizonCash, b.horizonCash),
           { label: "Regalía pascual", a: displayAmount(a.christmasPay), b: displayAmount(b.christmasPay) },
+          ...(christmasRequested ? [{
+            label: "Efectivo disponible con regalía", a: displayAmount(a.availableWithChristmas), b: displayAmount(b.availableWithChristmas),
+          }] : []),
         ]} />
         <p className="mt-3 text-sm text-muted">
           El efectivo disponible suma el sueldo neto y los beneficios netos en efectivo declarados, y resta los gastos una vez.
-          La regalía queda pendiente de cálculo.
+          La regalía se muestra solo si la confirmas en los detalles de cada oferta, para el año calendario 2026. Se calcula con el sueldo de esa oferta, es exenta de ISR y no cambia el neto mensual.
         </p>
+        {christmasWarnings(a, b).map(({ warning, offers }) => (
+          <p key={warning} className="mt-2 rounded-lg border border-line p-3 text-sm text-ink">
+            <span className="font-medium">Advertencia sobre la regalía ({offers}): </span>{christmasWarningMessages[warning]}
+          </p>
+        ))}
+        {christmasNotes.some(Boolean) ? (
+          <ul className="mt-2 space-y-1 text-sm text-ink">
+            {christmasNotes.map((note, index) => note ? <li key={index}>Regalía de la oferta {index === 0 ? "A" : "B"} N/D: {note}</li> : null)}
+          </ul>
+        ) : null}
       </div>
       {hasBonus ? (
         <div className="rounded-2xl border border-line bg-surface p-4 sm:p-5">

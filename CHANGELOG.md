@@ -4,6 +4,104 @@ Formato inspirado en Keep a Changelog. No inventar versiones, fechas de lanzamie
 
 ## [Unreleased]
 
+### Stage 04 formal closure
+
+- The owner approved L06, G04 and Stage 04 on 2026-12-17 following AGY’s independent `PASS WITH OBSERVATIONS`. Closed `L04-IMPL-L2` and `L05-IMPL-L2` and recorded bounded D-08 acceptance and all three G04 observation dispositions. Safari/WebKit is assigned to Stage 05 / G05 release readiness. The owner’s private archive was independently verified during publication preparation, resolving the archival confirmation in `G04-OBS-L3`. Git integration and deployment are pending. Stage 05 remains unstarted. [Formal closure](PROGRESS.md#stage-04--formal-owner-closure)
+
+### L06 quality consolidation
+
+- Added eight targeted L04/L05 defensive tests with existing calculation behavior preserved. Verified 540 unit tests, 92 production Chromium tests and eight focused Firefox tests. The consolidation supplied the automated evidence for the owner’s subsequent L06 and G04 approvals. [Quality report and checklist](docs/LABOR_L06_QUALITY.md)
+
+### L05 formal closure
+
+- The owner approved L05-A, L05-B and L05-C on 2026-12-17 following AGY’s `PASS WITH OBSERVATIONS` and successful owner visual and responsive checks. Accepted the RED/GREEN provenance distinction and assigned `L05-IMPL-L2` to L06 alongside `L04-IMPL-L2`. [Formal closure](PROGRESS.md#stage-04--l05-formal-owner-closure) · [Evidence inventory](docs/LABOR_L05_ARCHIVE.md)
+
+### L05 employer cost and verified payroll months
+
+- Added 2026 monthly employer-cost estimates, separate employee deductions, month-specific confirmed SRL and a regalía planning provision that reconciles to the existing annual entitlement. The SRL legal framework is disclosed separately from the unverified SUIR operational billing month.
+- Added local, verified actual-month payroll views in projection and per offer. Paid overtime enters the verified receipt month once and remains separate from the ordinary forecast, regalía and offer deltas. Existing saved scenarios retain schema v1.
+- Verified 532 unit/integration tests, a clean default Turbopack build and 92 zero-retry Chromium tests. L05 is `READY_FOR_REVIEW` for independent AGY implementation audit. [L05 handoff](PROGRESS.md#stage-04--l05-implementation-handoff)
+
+### L05 preparation
+
+- Documented the bounded 2026 employer-cost estimate, proposed SRL transition and verified-rate rules, reconciled regalía provision, and calendar integration for paid overtime. The independent arithmetic oracle passed 52 assertions. AGY returned `PASS WITH OBSERVATIONS` on the preparation dossier. The owner adopted the amendments and authorized implementation on 2026-12-17. [Preparation dossier](docs/LABOR_L05_PREPARATION.md) · [Acceptance fixtures](docs/LABOR_L05_FIXTURES.md)
+
+### L04 formal closure
+
+- The owner approved L04-A, L04-B and L04-C on 2026-12-17 after successful manual visual and responsive checks. AGY’s implementation verdict remains `PASS WITH OBSERVATIONS`. The closure records all three observation dispositions and the decision to retain evidence outside the repository. [Formal closure](PROGRESS.md#stage-04--l04-formal-owner-closure)
+
+### L04 labor calculators
+
+- Added 2026 overtime and ordinary night compensation with a confirmed schedule template, exact-second threshold splitting, verified preclassification and distinct compensation components.
+- Added 2026 bonificación cap and verified allocation estimates with separate worker INFOTEP and N/D for 2027 ISR and net.
+- Added explicit paid-overtime replacement inside N04 direct with same-employer/month verification, full payroll validation and volatile receipt state. A confirmed receipt stays outside the ordinary annual projection. [L04 owner decisions and implementation](PROGRESS.md#stage-04--l04-owner-decisions-and-implementation)
+- Fixed hidden-wage validation in the no-night-work form and preserved the verified bonificación cap when company aggregate input is malformed. Recovery verified 482 unit tests and 88 zero-retry Chromium tests on the webpack production build. The recovery environment hit a Turbopack CSS-worker port restriction. AGY later completed both production builds and ran Chromium against Turbopack. [L04 recovery and implementation handoff](PROGRESS.md#stage-04--l04-recovery-and-implementation-handoff)
+
+### L03 approval and L04 preparation
+
+- Recorded the owner's L03 R1 approval under AGY's `PASS WITH OBSERVATIONS`. Preserved the archived RED/GREEN evidence and the L06/G04 verification items. [Owner approval record](PROGRESS.md#stage-04--l03-r1-owner-approval)
+- Documented the four L04 blocker dispositions, proposed owner decisions, hourly compensation and paid overtime transfer contracts, and 2026 bonificación allocation with worker INFOTEP and 2027 ISR/net N/D. The Decimal oracle passed 70 monetary, 16 civil-date/time and 3 rational cross-checks. Lint, typecheck and 391 existing unit tests passed. The default build failed on loopback binding; the webpack fallback failed at TypeScript configuration parsing. L04 preparation awaits AGY review. [Dossier](docs/LABOR_L04_PREPARATION.md) · [Fixtures](docs/LABOR_L04_FIXTURES.md) · [Quality log](PROGRESS.md#stage-04--l04-pre-implementation)
+
+### L03 R1 remediation
+
+- Reconciled conflicting fixed monthly salary declarations and preserved independent statutory zeros and usable balances. Unknown earnings can carry an unclassified variable-pay declaration without building an empty regalía schedule.
+- Rejected malformed or unverified payment and salary entries, removed stale totals, and associated reconciliation errors with the active receipt, vacation, or earnings control. Validation opens affected sections and announces «Hay datos por corregir.». [R1 evidence and review status](PROGRESS.md#stage-04--l03-r1-remediation)
+
+### Prestaciones laborales (L03)
+
+- Added the 2026 employer `desahucio` calculator for preaviso, cesantía, regalía and acquired/proportional vacation compensation. It shows each gross right, verified payments and outstanding balance, with a named subtotal when any line is unresolved. Inputs and receipt confirmations stay in browser memory.
+- Recorded owner approval of D-06, the four cesantía exclusions under D-02, and the C-L03-05 notice exclusions. Implemented L03-AUD-M1/M2/M3 and L1. The final build, 364 unit tests, and 75 Chromium tests passed. L03 is ready for independent AGY review. [Checkpoint record](PROGRESS.md#stage-04--l03-implementation)
+
+### L02 R2 closure and L03 preparation
+
+- The owner approved L02 R2 after AGY's independent `PASS WITH OBSERVATIONS`. Source inspection, two component probes and the saved Chromium captures support the presentation-only «Rellenar meses» adjustment. Lint, typecheck, Vitest (309/309) and domain coverage passed. The current environment blocked a fresh Turbopack build and Chromium E2E. [Closure evidence](PROGRESS.md#stage-04--l02-r2-closure)
+- L03 preparation specifies the five blocker dispositions, the D-06 scope and D-02 exclusions, credit attribution, L02 adapters and completeness. The Python Decimal fixtures and adversarial cases are ready for AGY review and owner decision. [Preparation](docs/LABOR_L03_PREPARATION.md) · [Fixtures](docs/LABOR_L03_FIXTURES.md)
+
+### Remediación L02 R2
+
+- Regalía descarta importes y confirmaciones de cero cuando una edición válida elimina todas las filas. Una fecha incompleta conserva los borradores y oculta el resultado durante la edición.
+- La calculadora de regalía anuncia los cambios en el devengado, el importe anual y el saldo pendiente, incluidos los estados N/D.
+- El botón «Rellenar meses» tiene la misma altura que el campo de salario. Se alinea con el campo en pantallas amplias y ocupa el ancho disponible en pantallas estrechas.
+
+### Remediación L02
+
+- La revisión independiente de L02 fue `BLOCKED`. La primera remediación abordó ocho hallazgos y su revisión dejó H2, M1 y M5 parcialmente abiertos.
+- Regalía: «No sé» en comisiones ya no se trata como cero; los salarios quedan ligados a su intervalo exacto y no se reutilizan al cambiar fechas; una fecha de corte inválida o incompleta ya no equivale a un corte vacío.
+- Vacaciones: el período del 29 de febrero debe usar la misma convención al inicio y al cierre; el motivo de la proporción no calculada indica el límite de alcance.
+- Proyección y comparador: la advertencia del art. 219 acompaña a la regalía, los cambios de regalía se anuncian a lectores de pantalla y se avisa al guardar y reabrir que la regalía no se conserva.
+- 308/308 unitarias y 64/64 E2E en Chromium. [Evidencia](PROGRESS.md#etapa-04--remediación-l02)
+
+### Regalía pascual y vacaciones (L02)
+
+- El propietario aprobó L01 bajo validación por etapas; la revisión R3 independiente fue `PASS CON OBSERVACIONES`. Decisiones aprobadas: D-01, D-02 (vacaciones), D-03, D-04 y D-07.
+- Nueva calculadora de regalía pascual de 2026: salarios devengados por período, pronóstico de meses completos, comisiones ordinarias confirmadas, devengado, anual y saldo según los pagos recibidos. Exenta de ISR y no cotizable.
+- Nueva calculadora de vacaciones: período anual completo, días restantes verificados, proporción del primer año en desahucio del empleador y casos no soportados o ambiguos explícitos. El período que cierra exactamente a los 5 años queda bloqueado.
+- La proyección anual y el comparador de ofertas pueden mostrar la regalía en una línea separada, derivada del mismo sueldo; sin confirmación sigue N/D.
+- Validación con precedencia determinista de errores (L02-OBS-01) y fixture VAC-09 corregido (L02-OBS-02). 293/293 unitarias, 58/58 E2E en Chromium y cobertura de dominio 99.57 % / 98.24 % / 100 % / 100 %. [Evidencia L02](PROGRESS.md#etapa-04--l02-regalía-pascual-y-vacaciones)
+
+### Investigación normativa laboral (L01)
+
+- Matriz normativa de regalía pascual, vacaciones, preaviso, cesantía, horas extra, jornada nocturna, participación en los beneficios y costo empresarial, con 18 fuentes registradas y estado por regla. Incluye el divisor 23.83 del Reglamento 258-93, las tasas patronales y el tope SRL de 4 SMN, y las exenciones del Código de Trabajo y de la Ley 30-26.
+- Casos de referencia derivados de forma independiente con tolerancia RD$0.00, matriz de cobertura y exclusiones, integración de la regalía con la proyección y el comparador sin doble conteo, y contratos documentales para L02–L05.
+- L01 queda `READY_FOR_REVIEW` con 8 decisiones pendientes del propietario. No se implementaron cálculos. La calculadora del Ministerio de Trabajo no fue accesible para contraste. [Matriz L01](docs/LABOR_L01_EVIDENCE.md) · [Casos](docs/LABOR_L01_FIXTURES.md) · [Contratos](docs/LABOR_L01_CONTRACTS.md)
+- La revisión independiente devolvió `BLOCKED`. La [revisión](docs/reviews/L01_CODEX_REVIEW.md) se conserva sin cambios. La remediación R1 queda `READY_FOR_REVIEW` con estos cambios:
+  - Regalía sin tope de cinco salarios en el caso ordinario, conforme a la SCJ, con cuarentena por encima de RD$79,301.60.
+  - Vacaciones con elegibilidad del art. 179 y valoradas con el salario del mes.
+  - Horas extra por exceso diario.
+  - SRL según el Decreto 287-26, con la prima notificada como dato obligatorio.
+  - L03 limitado al desahucio lícito, con trabajadores protegidos excluidos.
+  - Convención de fechas.
+  - Fixtures corregidos y casos nuevos de frontera, exclusión y doble conteo.
+- La re-revisión R1 también devolvió `BLOCKED` ([revisión R1](docs/reviews/L01_CODEX_R1_REVIEW.md), conservada sin cambios). La remediación R2 queda `READY_FOR_REVIEW`:
+  - Regalía por duodécima parte completa sin umbral, con comisiones ordinarias confirmadas y resultados real, pronóstico y saldo separados; un historial de pago desconocido no se trata como cero.
+  - Vacaciones por período de acumulación identificado y remuneración habitual.
+  - Condiciones bloqueantes registradas para L03, L04 y L05.
+- La re-revisión R2 devolvió `BLOCKED` ([revisión R2](docs/reviews/L01_CODEX_R2_REVIEW.md), conservada sin cambios). La remediación R3 queda `READY_FOR_REVIEW`:
+  - Escenario canónico de devengos con cobertura exacta hasta el corte; un mes ausente ya no equivale a cero.
+  - Vacaciones por período adquirido a una fecha de referencia, con uso verificado.
+  - Integración anual de la regalía en L02 a partir de la misma fuente que la nómina.
+  - Compuertas de implementación por checkpoint.
+
 ### Cierre de la etapa 03
 
 - El propietario aprobó formalmente S05 y G03 el 2026-12-06. S01–S05 y G03 quedan `APPROVED`. Se conservan el `PASS` independiente de S05 y el `PASS CON OBSERVACIONES` de G03, con 10/10 criterios y 8/8 comprobaciones independientes de navegador.

@@ -5,6 +5,8 @@ import { MAX_PAYROLL_AMOUNT } from "@/domain/payroll/contracts";
 import { payrollCoverage } from "@/domain/payroll/coverage";
 import { contributionCaps, contributionRates, isr2026 } from "@/domain/regulations/payroll-rules";
 import { payrollSources } from "@/domain/regulations/payroll-sources";
+import { laborParameters } from "@/domain/regulations/labor-rules";
+import { laborSources } from "@/domain/regulations/labor-sources";
 import { formatDopPreview } from "@/lib/format/money";
 
 export const metadata: Metadata = {
@@ -120,7 +122,79 @@ export default function MetodologiaPage() {
       <section aria-labelledby="frecuencias-proyeccion" className="space-y-3">
         <h2 id="frecuencias-proyeccion" className="text-xl font-semibold">Equivalencias y proyección anual</h2>
         <p>Las equivalencias usan el importe mensual: mensual ÷ 2 para la quincena y mensual × 12 ÷ 52 para la semana a ritmo constante. Los pagos y las retenciones reales por cheque pueden diferir.</p>
-        <p>La proyección suma meses de sueldo fijo con sus vigencias. Para un horizonte completo, el promedio semanal divide el neto acumulado entre 52. Si faltan reglas para algún mes, solo hay un subtotal de meses cubiertos. La proyección excluye partidas adicionales, salario de Navidad (regalía pascual) y el ajuste o declaración anual del ISR.</p>
+        <p>La proyección suma meses de sueldo fijo con sus vigencias. Para un horizonte completo, el promedio semanal divide el neto acumulado entre 52. Si faltan reglas para algún mes, solo hay un subtotal de meses cubiertos. La proyección ordinaria excluye partidas adicionales y el ajuste o declaración anual del ISR. En el año calendario 2026 puedes agregar la regalía pascual en una línea separada, derivada del mismo sueldo; no cambia la base mensual del ISR.</p>
+      </section>
+
+      <section aria-labelledby="laboral" className="space-y-3">
+        <h2 id="laboral" className="text-xl font-semibold">Regalía pascual y vacaciones</h2>
+        <p>Cubren 2026 y el régimen ordinario del Código de Trabajo. Las fechas son civiles: el ingreso es el primer día y la salida o la fecha de referencia, el último. La antigüedad se cuenta por aniversarios desde el ingreso. Si un aniversario cae en un día inexistente (por ejemplo, el 31 de un mes de 30 días), las fechas entre el ajuste al fin de mes y el desbordado al mes siguiente se consideran ambiguas y no muestran importe.</p>
+        <h3 className="font-semibold">Regalía pascual</h3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Es la duodécima parte del salario ordinario devengado en el año: suma de salarios ÷ {laborParameters.christmasDivisor}. Incluye comisiones ordinarias confirmadas; excluye horas extra y participación en los beneficios.</li>
+          <li>Se aplica la duodécima parte completa, conforme a la Suprema Corte de Justicia. El texto del art. 219 y el art. 36 del Reglamento 258-93 conservan un tope de cinco salarios mínimos; esa tensión queda documentada.</li>
+          <li>Los salarios reales y los pronosticados se registran por separado. La regalía devengada usa solo los reales; la anual suma el pronóstico de meses completos si cubre el año. Un mes sin dato no equivale a cero: se debe confirmar.</li>
+          <li>El saldo considera los pagos recibidos. Si no se conocen, queda N/D. Se paga a más tardar el 20 de diciembre, también si el contrato terminó antes; con salida, el empleador entrega una constancia.</li>
+          <li>Es exenta de ISR y no cotizable hasta la duodécima parte: el neto coincide con el importe. Quedan fuera el trabajo doméstico, los contratos por tiempo determinado, por obra o a destajo, los sectores con régimen propio y los incentivos no clasificados.</li>
+        </ul>
+        <h3 className="font-semibold">Vacaciones</h3>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>Valor = días × remuneración mensual habitual ÷ {laborParameters.dailySalaryDivisor}. Nunca se usa el último pago parcial.</li>
+          <li>Un período anual completo da {laborParameters.vacationDays.fromOneYear} días hasta cinco años y {laborParameters.vacationDays.overFiveYears} días después. El período que cierra exactamente a los cinco años queda sin importe hasta una decisión jurídica.</li>
+          <li>Durante el empleo, el pago sustituye el salario del período y no se suma como ingreso. En la terminación es una compensación por vacaciones no disfrutadas.</li>
+          <li>La proporción del primer año aplica en contratos por tiempo indefinido terminados por desahucio del empleador, si el servicio supera cinco meses: de 6 a 12 días. La proporción posterior al primer año se reconoce, pero no se calcula.</li>
+          <li>Son gravadas por ISR y cotizables. Se calcula un solo período pendiente. Quedan fuera los regímenes especiales, la remuneración variable y los historiales desconocidos.</li>
+        </ul>
+        <p>Cada componente se redondea al centavo, mitad hacia arriba, y los totales suman los componentes mostrados. La paridad con la calculadora del Ministerio de Trabajo no se pudo verificar en vivo. Estimación; no es una determinación oficial.</p>
+        <ul className="list-disc space-y-2 pl-5">
+          {Object.entries(laborSources).map(([id, source]) => (
+            <li key={id}>
+              <a className="font-medium text-brand-soft-ink underline underline-offset-4" href={source.url}>
+                {source.authority} · {source.title}
+              </a>
+              <span className="block text-sm text-muted">{source.section} · consulta {source.consultedOn}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="prestaciones" className="space-y-3">
+        <h2 id="prestaciones" className="text-xl font-semibold">Prestaciones por desahucio del empleador</h2>
+        <p>La estimación cubre 2026, con contrato por tiempo indefinido del sector privado no sectorizado. Las protecciones al comunicar el desahucio, las disputas, los anticipos y los historiales especiales requieren revisión. La comunicación escrita y el aviso oportuno a la autoridad laboral se confirman según los datos declarados.</p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>El preaviso omitido y la cesantía se valoran con el salario ordinario mensual fijo del último año, o de la fracción trabajada, dividido entre {laborParameters.dailySalaryDivisor}. El preaviso parcial o un cambio de tramo durante el aviso quedan sin importe. El art. 79 reconoce la indemnización por preaviso insuficiente.</li>
+          <li>El art. 80 superpone tramos en seis meses, un año, cinco años y una fracción de seis meses después de años completos. En esos límites no se estima la cesantía.</li>
+          <li>La regalía usa devengos reales hasta la terminación. Las vacaciones distinguen los días que quedaban por compensar del dinero pagado por esos días.</li>
+          <li>Cada derecho tiene su propio historial de pagos y se redondea al centavo. Si algún saldo queda indeterminado, se muestra solo el subtotal de los componentes calculados. La compensación de vacaciones se presenta en bruto.</li>
+          <li>El art. 86 prevé diez días desde la terminación para pagar el auxilio de cesantía y la indemnización por omisión del preaviso. La estimación excluye el sueldo ordinario pendiente, las penalidades, la asistencia económica y la participación en los beneficios.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="horas-extra-metodologia" className="space-y-3">
+        <h2 id="horas-extra-metodologia" className="text-xl font-semibold">Horas extra y jornada nocturna</h2>
+        <p>La jornada diurna cubierta usa 8 horas ordinarias al día y 44 a la semana. La semana cierra el sábado al mediodía. El cálculo usa el tiempo efectivo, el descanso semanal y los feriados observados.</p>
+        <p>La tarifa ordinaria de referencia es el salario fijo mensual dividido entre {laborParameters.dailySalaryDivisor} y entre 8. El recargo de la hora extraordinaria es 35 % hasta 68 horas efectivas y 100 % en el tramo posterior. Una semana con tiempo ordinario después de 68 horas queda N/D. La prima del turno ordinario íntegramente nocturno es 15 %.</p>
+        <p>En bruto a neto se puede aplicar un pago documentado de horas extra al mes en que se recibió, con verificación del mismo empleador. La estimación de horas no entra en el cálculo fiscal.</p>
+        <a className="font-medium underline underline-offset-4" href="https://bibliotecadelcongreso.gob.do/gaceta/Gaceta_oficial_1992.pdf#page=870">Código de Trabajo, artículos 203 a 205</a>
+      </section>
+
+      <section aria-labelledby="costo-empresarial-metodologia" className="space-y-3">
+        <h2 id="costo-empresarial-metodologia" className="text-xl font-semibold">Costo empresarial</h2>
+        <p>El costo mensual del sueldo fijo suma los aportes patronales de AFP, SFS, SRL e INFOTEP. Los topes contributivos cambian el 1 de febrero de 2026 y cada aporte se redondea por separado. El 1% de INFOTEP se aplica al sueldo ordinario en el alcance de empleadores privados con fines de lucro.</p>
+        <p>El SRL usa la tasa total notificada para el empleador y el mes. Mayo se identifica como transición legal. De mayo a diciembre el mes de aplicación operativa en la facturación SUIR sigue sin verificarse. La provisión de regalía distribuye el importe anual de la proyección aprobada y se muestra aparte.</p>
+        <p>Los meses reales verificados de la proyección y de las ofertas usan el pago en el mes de recibo y recomputan cada nómina una vez. Las horas extra estimadas y la bonificación no entran en esa vista.</p>
+        <ul className="space-y-1 text-sm">
+          <li><a className="underline" href="https://tss.gob.do/wp-content/uploads/2026/01/reso01-2025.pdf#page=5">Resolución TSS 01-2025, topes de cotización</a></li>
+          <li>Ley 87-01 · <a className="underline" href="https://sb.gob.do/media/qd4piiir/ley_8701_y_sus_modificaciones_actualizado_julio_2020_2.pdf#page=83">Financiamiento y tope del SRL</a></li>
+          <li><a className="underline" href="https://cnss.gob.do/wp-content/uploads/2023/06/Decreto-no.-287-26-que-modifica-el-Reglamento-de-Seguros-de-Riesgos-Laborables_1.pdf#page=16">Decreto 287-26, prima del empleador</a></li>
+          <li><a className="underline" href="https://infotep.gob.do/wp-content/uploads/2026/03/Ley-116-80.pdf#page=9">Ley 116-80, aporte del empleador</a></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="bonificacion-metodologia" className="space-y-3">
+        <h2 id="bonificacion-metodologia" className="text-xl font-semibold">Bonificación por beneficios</h2>
+        <p>El ejercicio cubierto va de enero a diciembre de 2026. El tipo de contrato, la antigüedad y el artículo 38 del reglamento determinan el tope individual. La distribución estimada usa el 10 % de los beneficios netos confirmados y la suma verificada de los topes individuales.</p>
+        <p>La retención estimada a cargo del trabajador es 0.5 % para INFOTEP. El ISR y el neto del pago de 2027 quedan N/D. El redondeo individual puede producir diferencias en el total de la empresa.</p>
+        <a className="font-medium underline underline-offset-4" href="https://mt.gob.do/transparencia/images/docs/base_legal/decretos/decreto-258-93-aplicacion-ct.pdf#page=8">Decreto 258-93, artículo 38</a>
       </section>
 
       <section aria-labelledby="fuentes" className="space-y-3">
